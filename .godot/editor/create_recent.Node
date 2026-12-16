@@ -1,0 +1,9 @@
+Control
+CanvasLayer
+Polygon2D
+Label
+ColorRect
+TextureRect
+CollisionShape2D
+StaticBody2D
+Camera2D
