@@ -1,0 +1,10 @@
+Images du mini-jeu « Le Monstre »
+
+Ajoutez vos trois images PNG dans ce dossier avec exactement ces noms :
+- head.png
+- main-gauche.png
+- main-droite.png
+
+Le jeu reste lançable sans ces images (sprites invisibles, interface et logique actives).
+Conseil : PNG avec fond transparent. La tête est centrée vers (640, 280), les mains
+vers (250, 470) et (1030, 470) dans une fenêtre de 1280 x 720.
