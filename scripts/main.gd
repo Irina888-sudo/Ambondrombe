@@ -10,6 +10,8 @@ const DIALOGUE_LINES: Array[String] = [
 ]
 
 const CAMERA_DIALOGUE_ZOOM := Vector2(3.4, 3.4)
+const EPINES_TEXTURE := preload("res://assets/parallax/epines.png")
+const SPIKE_HEIGHT := 60.0
 const CAMERA_NORMAL_ZOOM := Vector2.ONE
 const ZOOM_DURATION := 1.3
 const GROUND_Y := 540.0
@@ -35,12 +37,10 @@ const BULL_SPEED := 340.0
 const BULL_FINAL_SPEED := 200.0
 # Distance maximale pour attraper le boeuf avec ESPACE à l'arrivée.
 const BULL_CATCH_DISTANCE := 150.0
-const OBSTACLE_SPEED := 150.0
-const OBSTACLE_FINAL_SPEED := 215.0
-# Obstacles "intelligents" : une fois sautés, ils font demi-tour et poursuivent.
-# Ils vont plus vite que le personnage pour qu'il doive les tuer.
-const OBSTACLE_CHASE_SPEED := 250.0
-const OBSTACLE_CHASE_FINAL_SPEED := 300.0
+const OBSTACLE_SPEED := 110.0             # avant : 150
+const OBSTACLE_FINAL_SPEED := 160.0       # avant : 215
+const OBSTACLE_CHASE_SPEED := 180.0       # avant : 250
+const OBSTACLE_CHASE_FINAL_SPEED := 220.0 # avant : 300
 # Durée de la poursuite : 2 minutes.
 const START_LIVES := 5
 const CHASE_DURATION := 120.0
@@ -51,14 +51,14 @@ const PAGE_WIDTH := 1280.0
 const GRAVITY := 1400.0
 const JUMP_FORCE := 640.0
 const HOLES: Array[Vector2] = [
-	Vector2(980, 1135),
-	Vector2(1580, 1745),
-	Vector2(2220, 2395),
-	Vector2(2920, 3100),
-	Vector2(3650, 3825),
-	Vector2(4380, 4560),
-	Vector2(5100, 5290),
-	Vector2(5850, 6060)
+	Vector2(1012, 1102),
+	Vector2(1617, 1707),
+	Vector2(2262, 2352),
+	Vector2(2965, 3055),
+	Vector2(3692, 3782),
+	Vector2(4425, 4515),
+	Vector2(5150, 5240),
+	Vector2(5910, 6000)
 ]
 
 var human: Node2D
@@ -92,7 +92,7 @@ var warning_label: Label
 var catch_label: Label
 var bull_catchable := false
 var obstacles: Array[Node2D] = []
-var obstacle_spawn_timer := 2.0
+var obstacle_spawn_timer := 4.0
 var next_obstacle_page := 0
 var facing_direction := 1.0
 var attack_timer := 0.0
@@ -101,6 +101,7 @@ var bull_70_timer := 0.0
 var bull_second_run := false
 var finish_reached := false
 var chase_elapsed := 0.0
+var spike_stun := 0.0
 # Deux obstacles par écran, espacés d'environ 300 unités (≈ 8 cm à l'écran).
 const OBSTACLE_COLLISION_DISTANCE := 38.0
 # Apres un saut du joueur : l'obstacle prend de la distance, puis revient.
@@ -190,6 +191,11 @@ func _build_world() -> void:
 	add_child(camera)
 	camera.make_current()
 	_build_parallax()
+	var calque_epines := Node2D.new()
+	calque_epines.name = "CalqueEpines"
+	calque_epines.z_index = 9
+	add_child(calque_epines)
+	calque_epines.draw.connect(_dessiner_epines.bind(calque_epines))
 
 func _build_parallax() -> void:
 	# Fond clair par défaut (si une image manque, la couche reste vide).
@@ -368,6 +374,13 @@ func _end_dialogue_and_start_chase() -> void:
 	tween.parallel().tween_property(camera, "global_position", human.global_position + Vector2(300, -95), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _update_chase(delta: float) -> void:
+	# Pause après les épines : le joueur clignote, tout est figé.
+	if spike_stun > 0.0:
+		spike_stun -= delta
+		human.visible = int(spike_stun * 10.0) % 2 == 0
+		if spike_stun <= 0.0:
+			human.visible = true
+		return
 	chase_elapsed += delta
 
 	# Déplacement manuel : gauche et droite. Le joueur doit maintenir une touche.
@@ -386,7 +399,6 @@ func _update_chase(delta: float) -> void:
 	human.set("facing", facing_direction)
 
 	# Phase 1 : le boeuf s'enfuit vite vers la droite, plus vite que le personnage.
-	# Il sort de l'écran : on ne le voit plus à cause des obstacles.
 	var second_bull_x := 470.0 + (FINISH_X - 470.0) * 0.70
 	var bull_finish_position := FINISH_X - 60.0
 	if not bull_70_triggered:
@@ -395,12 +407,10 @@ func _update_chase(delta: float) -> void:
 		if human.position.x >= second_bull_x:
 			bull_70_triggered = true
 			bull_second_run = true
-			# Juste hors de l'ecran a droite : il court devant, on le rattrape.
 			bull.position.x = camera.global_position.x + 680.0
 	elif bull_second_run:
 		bull.position.x = move_toward(bull.position.x, bull_finish_position, BULL_FINAL_SPEED * delta)
 	_place_bull_on_ground()
-	# Il n'est visible que s'il est dans la fenêtre (sinon il est hors écran).
 	bull.visible = bull.position.x <= camera.global_position.x + 700.0
 
 	# À la ligne d'arrivée, le boeuf attend : ESPACE près de lui pour l'attraper.
@@ -408,26 +418,19 @@ func _update_chase(delta: float) -> void:
 	if is_instance_valid(catch_label):
 		catch_label.visible = bull_catchable
 
-	# Vérification des trous et saut manuel.
-	if human_jump_height <= 0.0 and not _human_body_has_ground_support():
-		_reset_after_fall()
+	# Saut : on retombe toujours sur le sol (il n'y a plus de trous).
+	human_jump_height = maxf(human_jump_height + human_jump_velocity * delta, 0.0)
+	if human_jump_height > 0.0:
+		human_jump_velocity -= GRAVITY * delta
+	else:
+		human_jump_velocity = 0.0
+
+	# Épines : si on est au sol dessus, on perd une vie.
+	if human_jump_height <= 0.0 and _is_over_hole(human.position.x):
+		_toucher_epines()
 		return
 
-	var next_human_height := human_jump_height + human_jump_velocity * delta
-	if human_jump_height > 0.0 and human_jump_velocity < 0.0 and next_human_height <= 0.0:
-		if _human_body_has_ground_support():
-			human_jump_height = 0.0
-			human_jump_velocity = 0.0
-		else:
-			_reset_after_fall()
-			return
-	else:
-		human_jump_height = maxf(next_human_height, 0.0)
-		if human_jump_height > 0.0:
-			human_jump_velocity -= GRAVITY * delta
-		else:
-			human_jump_velocity = 0.0
-
+	# La main d'attaque disparaît après un quart de seconde.
 	if attack_timer > 0.0:
 		attack_timer = maxf(0.0, attack_timer - delta)
 
@@ -463,7 +466,7 @@ func _reset_after_fall() -> void:
 	human_hole_index = 0
 	bull_hole_index = 0
 	next_obstacle_page = 0
-	obstacle_spawn_timer = 2.0
+	obstacle_spawn_timer = 4.0
 	facing_direction = 1.0
 	attack_timer = 0.0
 	bull_70_triggered = false
@@ -490,7 +493,7 @@ func _update_obstacles(delta: float) -> void:
 		spawn_x = _move_obstacle_out_of_hole(spawn_x)
 		_spawn_obstacle(spawn_x)
 		var progress_for_obstacles := (human.position.x - 470.0) / (FINISH_X - 470.0)
-		obstacle_spawn_timer = 3.0 if progress_for_obstacles >= 0.70 else 4.0
+		obstacle_spawn_timer = 4.5 if progress_for_obstacles >= 0.70 else 6.0
 
 	var progress_now := (human.position.x - 470.0) / (FINISH_X - 470.0)
 	var fast_part := progress_now >= 0.70
@@ -683,6 +686,8 @@ func _spawn_obstacle(spawn_x: float) -> void:
 func _attack_obstacle() -> void:
 	# L'espace déclenche une attaque devant le personnage.
 	attack_timer = 0.25
+	# Avec le Mpanjaka be ny tany pris sur la carte : 1 coup suffit. Sinon : 2.
+	var coups_necessaires := 1 if GameState.a_objet("mpanjaka_be_ny_tany") else 2
 	for obstacle in obstacles.duplicate():
 		if not is_instance_valid(obstacle):
 			obstacles.erase(obstacle)
@@ -690,8 +695,17 @@ func _attack_obstacle() -> void:
 		var distance_x: float = (obstacle.position.x - human.position.x) * float(facing_direction)
 		var distance_y: float = absf(obstacle.position.y - (human.position.y - 25.0))
 		if distance_x >= -10.0 and distance_x <= 125.0 and distance_y <= 75.0:
-			obstacles.erase(obstacle)
-			obstacle.queue_free()
+			var coups: int = obstacle.get_meta("coups", 0) + 1
+			obstacle.set_meta("coups", coups)
+			if coups >= coups_necessaires:
+				obstacles.erase(obstacle)
+				obstacle.queue_free()
+			else:
+				# Touché mais pas mort : il devient gris clair et recule un peu.
+				var shape := obstacle.get_node_or_null("Shape") as Polygon2D
+				if shape:
+					shape.color = Color(0.7, 0.7, 0.7)
+				obstacle.position.x += 60.0 * facing_direction
 
 func _human_body_has_ground_support() -> bool:
 	# Le personnage fait 26 unités de large : ses pieds peuvent toucher
@@ -741,11 +755,7 @@ func _draw() -> void:
 	# Le fond (ciel, montagnes, sapins) est dessiné par les couches de parallaxe.
 
 	# Plateformes en relief : pentes, bosses et descentes. Les trous restent vides.
-	var route_start := 0.0
-	for gap in HOLES:
-		_draw_platform(route_start, gap.x)
-		route_start = gap.y
-	_draw_platform(route_start, FINISH_X)
+	_draw_platform(0.0, FINISH_X)
 	# Ligne d'arrivée dessinée au premier plan.
 	draw_line(Vector2(FINISH_X, 120), Vector2(FINISH_X, 650), Color.BLACK, 8.0)
 	draw_string(ThemeDB.fallback_font, Vector2(FINISH_X - 65, 105), "ARRIVEE", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.BLACK)
@@ -769,3 +779,29 @@ func _draw_platform(from_x: float, to_x: float) -> void:
 	polygon.append(Vector2(from_x, 850))
 	draw_colored_polygon(polygon, Color(0.25, 0.25, 0.25))
 	draw_polyline(surface, Color.BLACK, 5.0, true)
+	
+func _dessiner_epines(calque: Node2D) -> void:
+	for gap in HOLES:
+		var gauche := Vector2(gap.x, _ground_y_at(gap.x))
+		var droite := Vector2(gap.y, _ground_y_at(gap.y))
+		var points := PackedVector2Array([
+			gauche + Vector2(0, -SPIKE_HEIGHT), droite + Vector2(0, -SPIKE_HEIGHT),
+			droite + Vector2(0, 8), gauche + Vector2(0, 8)
+		])
+		var uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
+		calque.draw_colored_polygon(points, Color.WHITE, uvs, EPINES_TEXTURE)
+		
+func _toucher_epines() -> void:
+	lives -= 1
+	_refresh_lives_ui()
+	if lives <= 0:
+		_end_game("Tu n'as plus de vie !")
+		return
+	# On recule juste avant les épines pour ne pas reperdre une vie.
+	for gap in HOLES:
+		if human.position.x >= gap.x and human.position.x <= gap.y:
+			human.position.x = gap.x - 40.0 if facing_direction > 0.0 else gap.y + 40.0
+	human.position.y = _ground_y_at(human.position.x)
+	human_jump_height = 0.0
+	human_jump_velocity = 0.0
+	spike_stun = 1.5

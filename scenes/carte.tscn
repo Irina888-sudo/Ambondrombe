@@ -2,8 +2,12 @@
 
 [ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="Script" uid="uid://bbfeqcjr4qb7n" path="res://scripts/croix.gd" id="2_cuy7g"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
 [ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4_datav"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_4dmyh"]
+radius = 50.0
 
 [node name="Carte" type="Node2D" unique_id=1314058622]
 script = ExtResource("1")
@@ -37,6 +41,38 @@ offset_right = 135.0
 offset_bottom = -7.0
 theme_override_colors/font_color = Color(0.36170304, 0.14489746, 0, 1)
 text = "Tombeau familial"
+
+[node name="croix" type="Area2D" parent="." unique_id=1954856180]
+position = Vector2(1280, 900)
+script = ExtResource("2_cuy7g")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="croix" unique_id=1508523612]
+shape = SubResource("CircleShape2D_4dmyh")
+
+[node name="Barre1" type="ColorRect" parent="croix" unique_id=1706867308]
+offset_left = -6.0
+offset_top = -30.0
+offset_right = 6.0
+offset_bottom = 30.0
+color = Color(0.9607843, 0.9019608, 0.72156864, 1)
+
+[node name="Barre2" type="ColorRect" parent="croix" unique_id=116134817]
+offset_left = -20.0
+offset_top = -14.0
+offset_right = 20.0
+offset_bottom = -2.0
+color = Color(0.9607843, 0.9019608, 0.72156864, 1)
+
+[node name="Message" type="Label" parent="croix" unique_id=83194909]
+visible = false
+custom_minimum_size = Vector2(500, 0)
+offset_left = -250.0
+offset_top = -90.0
+offset_right = 250.0
+offset_bottom = -41.0
+text = "Prendre le Mpanjaka be ny tany pour vaincre rapidement les mauvais esprits ? (E)"
+horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Depart" type="Marker2D" parent="." unique_id=140541395]
 position = Vector2(1280, 1250)

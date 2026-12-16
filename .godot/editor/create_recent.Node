@@ -1,9 +1,10 @@
+Label
+ColorRect
+CollisionShape2D
+Area2D
 Control
 CanvasLayer
 Polygon2D
-Label
-ColorRect
 TextureRect
-CollisionShape2D
 StaticBody2D
 Camera2D
