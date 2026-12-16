@@ -1,0 +1,17 @@
+IMAGES DU PARALLAXE (mets tes PNG ici)
+
+Un PNG = UN seul objet. Le code le repete tout seul (taille, ecart et miroir au hasard).
+Fond TRANSPARENT partout, sauf sky.png.
+
+  sky.png         Ciel : image pleine, format 16:9 (ex. 1920x1080). Fixe derriere tout.
+  mountains.png   UNE montagne. Le bas de l'image = pied de la montagne (pas de vide en bas).
+  firs.png        UN sapin. Le bas de l'image = le pied du tronc.
+  foreground.png  UNE touffe d'herbe ou UN caillou, devant. Le bas de l'image = le sol.
+  clouds.png      (en plus) UN nuage.
+
+Conseils :
+- Recadre bien l'objet : pas de marge transparente autour, surtout en bas.
+- Taille a l'ecran (le code redimensionne) : montagne ~170-310 de haut, sapin ~110-210,
+  herbe ~70-150, nuage ~60-110. Prends des images assez grandes (ex. 600-1000 px de haut) pour rester nettes.
+- Image absente = couche vide, sans plantage.
+- Reglages (vitesse, taille) : liste "layers" dans _build_parallax de scripts/main.gd.
