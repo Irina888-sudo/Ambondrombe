@@ -629,7 +629,7 @@ func _catch_bull() -> void:
 	Transition.aller_vers("res://scenes/carte.tscn")
 
 
-func _place_bull_on_ground() -> void:
+func _place_bull_on_ground() -> void: 
 	# Le boeuf suit le relief et saute par-dessus les trous.
 	var bull_y := _ground_y_at(bull.position.x)
 	if _is_over_hole(bull.position.x):
