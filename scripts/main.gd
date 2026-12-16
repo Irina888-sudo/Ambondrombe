@@ -620,6 +620,13 @@ func _catch_bull() -> void:
 	chasing = false
 	bull.visible = true
 	_end_game("Bravo ! Tu as attrapé le boeuf !")
+	dialogue_label.text = "Bravo ! Tu as attrapé le boeuf !"
+	# Enregistre la victoire : ça ouvre le défilé du dahalo.
+	GameState.enregistrer_minijeu("boeuf", true, lives * 100)
+	# Attend 2 secondes, puis retour sur la carte, à côté du zébu.
+	await get_tree().create_timer(2.0).timeout
+	GameState.point_arrivee = "DepuisMarche"
+	Transition.aller_vers("res://scenes/carte.tscn")
 
 
 func _place_bull_on_ground() -> void:
