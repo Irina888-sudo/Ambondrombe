@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://vgdidotthpvj"]
 
 [ext_resource type="Script" uid="uid://d4e7snqrxlwla" path="res://scenes/prologue.gd" id="1_p5v10"]
-[ext_resource type="Texture2D" uid="uid://bslmb4ycknvkb" path="res://images/prologue.jpg" id="1_pr83g"]
+[ext_resource type="Texture2D" uid="uid://bslmb4ycknvkb" path="res://assets/prologue/prologue.jpg" id="1_pr83g"]
 
 [node name="Prologue" type="Control" unique_id=1916679946]
 layout_mode = 3
