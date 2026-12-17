@@ -78,6 +78,7 @@ var visible_characters := 0
 var full_text := ""
 var chasing := false
 var game_over := false
+var victoire := false   # vrai après avoir attrapé le boeuf : on ignore les touches
 var human_jump_height := 0.0
 var human_jump_velocity := 0.0
 var bull_jump_height := 0.0
@@ -137,6 +138,8 @@ func _process(delta: float) -> void:
 			camera.global_position = camera.global_position.lerp(target, min(delta * 5.0, 1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
+	if victoire:
+		return   # on attend le retour automatique à la carte
 	if dialogue_panel.visible and event.is_action_pressed("ui_accept"):
 		if typing:
 			typing = false
@@ -616,6 +619,7 @@ func _blink_obstacle(obstacle: Node2D, time_left: float, reset := false) -> void
 
 
 func _catch_bull() -> void:
+	victoire = true
 	finish_reached = true
 	chasing = false
 	bull.visible = true
