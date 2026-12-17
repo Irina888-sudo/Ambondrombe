@@ -2,7 +2,7 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4oehqt8dislw"
+uid="uid://dgd4xgxv3a48u"
 path="res://.godot/imported/iddle0007.png-95af3f2831ecf37e27241469a7aa7d5f.ctex"
 metadata={
 "vram_texture": false
@@ -23,11 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-<<<<<<< HEAD
 mipmaps/generate=false
-=======
-mipmaps/generate=true
->>>>>>> d431e85972338566d3cb9ec22b2ee764dd51c643
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -40,9 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-<<<<<<< HEAD
 process/size_limit=0
-=======
-process/size_limit=640
->>>>>>> d431e85972338566d3cb9ec22b2ee764dd51c643
 detect_3d/compress_to=1

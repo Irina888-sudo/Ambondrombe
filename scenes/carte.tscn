@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://1iauu6k7nmb"]
 
-[ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
-[ext_resource type="Script" path="res://scripts/decor_anime.gd" id="3"]
-[ext_resource type="Script" path="res://scenes/minicarte.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/lieu_carte.gd" id="5"]
-[ext_resource type="Script" path="res://scripts/epee.gd" id="6"]
+[ext_resource type="Script" uid="uid://c7vo24iwywjig" path="res://scripts/decor_anime.gd" id="3"]
+[ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4"]
+[ext_resource type="Script" uid="uid://63w12neb6mqr" path="res://scripts/lieu_carte.gd" id="5"]
+[ext_resource type="Script" uid="uid://dbf17jnglybj1" path="res://scripts/epee.gd" id="6"]
+[ext_resource type="AudioStream" uid="uid://cwtfsrop6t6qx" path="res://assets/sons/fond/carte.wav" id="7_gxdxr"]
 
 [sub_resource type="CircleShape2D" id="zone_lieu"]
 radius = 85.0
@@ -13,7 +14,7 @@ radius = 85.0
 [sub_resource type="CircleShape2D" id="zone_epee"]
 radius = 45.0
 
-[node name="Carte" type="Node2D"]
+[node name="Carte" type="Node2D" unique_id=961963081]
 y_sort_enabled = true
 script = ExtResource("1")
 nom_lieu = "carte"
@@ -23,20 +24,20 @@ couleur_texte = Color(1, 1, 1, 1)
 dialogue_arrivee = "carte_intro"
 taille_ecran = Vector2(2560, 1440)
 
-[node name="Plateforme" type="Node2D" parent="."]
+[node name="Plateforme" type="Node2D" parent="." unique_id=410889778]
 z_index = -10
 script = ExtResource("3")
 dossier_images = "plateforme"
 images_par_seconde = 4.0
 largeur_dessin = 2560.0
 
-[node name="Limites" type="StaticBody2D" parent="."]
+[node name="Limites" type="StaticBody2D" parent="." unique_id=1604147440]
 
-[node name="Bord" type="CollisionPolygon2D" parent="Limites"]
+[node name="Bord" type="CollisionPolygon2D" parent="Limites" unique_id=409780702]
 build_mode = 1
 polygon = PackedVector2Array(1210, 235, 2260, 808, 1970, 975, 1600, 780, 980, 1145, 245, 744)
 
-[node name="LieuZebu" type="Area2D" parent="."]
+[node name="LieuZebu" type="Area2D" parent="." unique_id=1848100641]
 z_index = -5
 position = Vector2(610, 740)
 script = ExtResource("5")
@@ -45,10 +46,10 @@ destination = "res://scenes/main.tscn"
 point_retour = "DepuisZebu"
 libelle = "Attraper le zébu"
 
-[node name="Forme" type="CollisionShape2D" parent="LieuZebu"]
+[node name="Forme" type="CollisionShape2D" parent="LieuZebu" unique_id=1729718236]
 shape = SubResource("zone_lieu")
 
-[node name="LieuDahalo" type="Area2D" parent="."]
+[node name="LieuDahalo" type="Area2D" parent="." unique_id=1574109258]
 z_index = -5
 position = Vector2(1940, 800)
 script = ExtResource("5")
@@ -60,17 +61,17 @@ drapeau_requis = "minijeu_boeuf_reussi"
 message_bloque = "Il te faut d'abord un bœuf."
 libelle = "Dahalo géant"
 
-[node name="Forme" type="CollisionShape2D" parent="LieuDahalo"]
+[node name="Forme" type="CollisionShape2D" parent="LieuDahalo" unique_id=1542768324]
 shape = SubResource("zone_lieu")
 
-[node name="Epee" type="Area2D" parent="."]
+[node name="Epee" type="Area2D" parent="." unique_id=633859987]
 position = Vector2(1215, 480)
 script = ExtResource("6")
 
-[node name="Forme" type="CollisionShape2D" parent="Epee"]
+[node name="Forme" type="CollisionShape2D" parent="Epee" unique_id=1475866172]
 shape = SubResource("zone_epee")
 
-[node name="Tombeau" type="Node2D" parent="."]
+[node name="Tombeau" type="Node2D" parent="." unique_id=834783644]
 position = Vector2(985, 930)
 script = ExtResource("3")
 dossier_images = "tombeau"
@@ -78,33 +79,33 @@ largeur_dessin = 720.0
 echelle = 0.32
 pivot = Vector2(360, 540)
 
-[node name="Corps" type="StaticBody2D" parent="Tombeau"]
+[node name="Corps" type="StaticBody2D" parent="Tombeau" unique_id=343313392]
 
-[node name="Forme" type="CollisionPolygon2D" parent="Tombeau/Corps"]
+[node name="Forme" type="CollisionPolygon2D" parent="Tombeau/Corps" unique_id=826892207]
 polygon = PackedVector2Array(0, -62, 98, -22, 0, 16, -98, -22)
 
-[node name="Depart" type="Marker2D" parent="."]
+[node name="Depart" type="Marker2D" parent="." unique_id=836485393]
 position = Vector2(985, 1035)
 
-[node name="DepuisZebu" type="Marker2D" parent="."]
+[node name="DepuisZebu" type="Marker2D" parent="." unique_id=686704083]
 position = Vector2(790, 800)
 
-[node name="DepuisDahalo" type="Marker2D" parent="."]
+[node name="DepuisDahalo" type="Marker2D" parent="." unique_id=1561889789]
 position = Vector2(1740, 730)
 
-[node name="Joueur" parent="." instance=ExtResource("2")]
+[node name="Joueur" parent="." unique_id=450897960 instance=ExtResource("2")]
 position = Vector2(985, 1035)
 
-[node name="Camera2D" type="Camera2D" parent="Joueur"]
+[node name="Camera2D" type="Camera2D" parent="Joueur" unique_id=650571990]
 limit_left = 0
 limit_top = 0
 limit_right = 2560
 limit_bottom = 1440
 position_smoothing_enabled = true
 
-[node name="Interface" type="CanvasLayer" parent="."]
+[node name="Interface" type="CanvasLayer" parent="." unique_id=2092302821]
 
-[node name="MiniCarte" type="Control" parent="Interface"]
+[node name="MiniCarte" type="Control" parent="Interface" unique_id=992170330]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 1004.0
@@ -113,3 +114,8 @@ offset_right = 1260.0
 offset_bottom = 700.0
 mouse_filter = 2
 script = ExtResource("4")
+
+[node name="MusiqueFond" type="AudioStreamPlayer" parent="." unique_id=508972577]
+stream = ExtResource("7_gxdxr")
+volume_db = -8.0
+autoplay = true
