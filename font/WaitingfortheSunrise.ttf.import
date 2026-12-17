@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://c5igler86d1j"
-path="res://.godot/imported/Comico-Regular.otf-bd4f1af4e4127ea1263a45a150db4d47.fontdata"
+uid="uid://dpfjf07c52eut"
+path="res://.godot/imported/WaitingfortheSunrise.ttf-6efe5fc9bc445f04e4b369e3b5319b70.fontdata"
 
 [deps]
 
-source_file="res://font/Comico-Regular.otf"
-dest_files=["res://.godot/imported/Comico-Regular.otf-bd4f1af4e4127ea1263a45a150db4d47.fontdata"]
+source_file="res://font/WaitingfortheSunrise.ttf"
+dest_files=["res://.godot/imported/WaitingfortheSunrise.ttf-6efe5fc9bc445f04e4b369e3b5319b70.fontdata"]
 
 [params]
 
