@@ -56,7 +56,7 @@ taille = Vector2(220, 150)
 
 [node name="SortieDahalo" parent="." unique_id=1918505167 instance=ExtResource("3")]
 position = Vector2(1850, 500)
-destination = "res://scenes/lieu_2_riviere.tscn"
+destination = "res://scenes/minijeux/minijeu_monstre.tscn"
 libelle = "dahalo geant"
 drapeau_requis = "minijeu_boeuf_reussi"
 message_bloque = "Il te faut d'abord un bœuf."
