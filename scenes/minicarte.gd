@@ -2,35 +2,37 @@ extends Control
 
 ## La mini-carte est 10 fois plus petite que la vraie carte.
 const ECHELLE := 0.1
+const FOND := preload("res://assets/plateforme/plateforme0001.png")
 
-## Les lieux à afficher (noms des nœuds dans carte.tscn).
-var lieux := ["SortieZebu", "SortieDahalo"]
+## Les lieux à afficher (noms des nœuds dans carte.tscn) et leur couleur.
+var lieux := {"LieuZebu": Color("fccf4a"), "LieuDahalo": Color("ff2020"), "Epee": Color.WHITE}
 
 ## Interface -> Carte
 @onready var carte := get_node("../..")
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func _process(_delta: float) -> void:
+	visible = not Dialogue.actif
 	queue_redraw()  # redessine à chaque image, le joueur bouge
 
 
 func _draw() -> void:
-	# 1. Le cadre sombre
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.5))
+	# 1. La plateforme en petit, dans un cadre blanc
+	var cadre := Rect2(Vector2.ZERO, size)
+	draw_texture_rect(FOND, cadre, false)
+	draw_rect(cadre, Color(1, 1, 1, 0.8), false, 3.0)
 
-	# 2. L'île en petit
-	var ile: Polygon2D = carte.get_node("Ile")
-	var points := PackedVector2Array()
-	for p in ile.polygon:
-		points.append(p * ECHELLE)
-	draw_colored_polygon(points, ile.color)
-
-	# 3. Les lieux : petits carrés rouges
+	# 2. Les lieux (l'épée disparaît une fois prise)
 	for nom in lieux:
-		var lieu: Node2D = carte.get_node(nom)
-		var centre: Vector2 = lieu.position * ECHELLE
-		draw_rect(Rect2(centre - Vector2(5, 5), Vector2(10, 10)), Color("c0392b"))
+		var lieu: Node2D = carte.get_node_or_null(nom)
+		if lieu:
+			draw_rect(Rect2(lieu.position * ECHELLE - Vector2(5, 5), Vector2(10, 10)), lieux[nom])
 
-	# 4. Le joueur : point blanc
+	# 3. Le joueur : point blanc cerclé de noir
 	var joueur: Node2D = carte.get_node("Joueur")
+	draw_circle(joueur.position * ECHELLE, 7, Color.BLACK)
 	draw_circle(joueur.position * ECHELLE, 5, Color.WHITE)

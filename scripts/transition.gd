@@ -11,7 +11,7 @@ var _rideau: ColorRect
 func _ready() -> void:
 	layer = 100
 	_rideau = ColorRect.new()
-	_rideau.color = Color("222E76")
+	_rideau.color = Color("14050f")
 	_rideau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_rideau)
 	_rideau.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

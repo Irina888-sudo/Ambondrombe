@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7p0n6xc1gusi"
-valid=false
+uid="uid://w7b4v3jpwq65"
+path="res://.godot/imported/sky.png-13829980dc77a5074d9f290de0796fc3.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://assets/parallax/sky.png"
+dest_files=["res://.godot/imported/sky.png-13829980dc77a5074d9f290de0796fc3.ctex"]
 
 [params]
 
