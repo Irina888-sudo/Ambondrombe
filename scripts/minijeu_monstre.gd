@@ -1,16 +1,15 @@
 extends Minijeu
 ## Dahalo Géant : le monstre veut attraper le bœuf avec ses mains.
-## - FLÈCHES gauche / droite : le bœuf esquive.
-## - CLIC SOURIS sur la main : tu frappes. 3 coups = victoire.
-## - Main qui attrape le bœuf = -1 vie. 0 vie = on recommence.
+## - Le bœuf reste AU CENTRE. Pas d'esquive.
+## - CLIC SOURIS dans le cercle jaune : tu frappes la main. 3 coups = victoire.
+## - Pas de clic à temps : la main attrape le bœuf = -1 vie. 0 vie = on recommence.
 ##
 ## Images (dans assets/minijeu_monstre/) : head.png, main-gauche.png, main-droite.png
 ## Si une image manque, un rectangle de couleur la remplace.
 
 const COUPS_VICTOIRE := 3
 const VIES_DEPART := 3
-const VITESSE_BOEUF := 520.0
-const RAYON_ATTRAPE := 100.0   # distance où la main attrape le bœuf
+const RAYON_MARQUE := 100.0    # taille de la marque rouge au sol
 const SOL_Y := 610.0           # hauteur du bœuf
 const CIBLE_Y := 570.0         # hauteur où la main atterrit
 const RAYON_CLIC := 110.0      # taille du cercle jaune : clique dedans pour frapper
@@ -61,7 +60,6 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if termine_partie:
 		return
-	_bouger_boeuf(delta)
 	match etat:
 		Etat.REPOS:
 			head.scale = Vector2.ONE * _echelle_tete * (1.0 + 0.025 * sin(Time.get_ticks_msec() / 260.0))
@@ -91,13 +89,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_couleur_message(Color("ffd166"))
 
 
-# ---------------------------------------------------------------- Bœuf
-
-func _bouger_boeuf(delta: float) -> void:
-	var axe := Input.get_axis("gauche", "droite")
-	boeuf.position.x = clampf(boeuf.position.x + axe * VITESSE_BOEUF * delta, 130.0, 1150.0)
-
-
 # ---------------------------------------------------------------- Attaque
 
 func _commencer_attaque() -> void:
@@ -114,14 +105,14 @@ func _etat_vise(delta: float) -> void:
 	# La main tremble pendant qu'elle vise.
 	main.position = repos[cote] + Vector2(randf_range(-4, 4), randf_range(-4, 4))
 	if t_etat >= DUREE_VISE[coups]:
-		# La cible est fixée ici : c'est le moment d'esquiver !
+		# La main part vers le bœuf (au centre). Il faut cliquer dessus !
 		cible = Vector2(boeuf.position.x, CIBLE_Y)
 		depart = main.position
 		marque.position = Vector2(cible.x, SOL_Y + 55.0)
 		marque.visible = true
 		etat = Etat.ETIRE
 		t_etat = 0.0
-		message.text = "ESQUIVE !\nou CLIQUE dans le cercle jaune"
+		message.text = "CLIQUE dans le cercle jaune !"
 		_couleur_message(Color("ffd166"))
 
 
@@ -133,12 +124,10 @@ func _etat_etire(delta: float) -> void:
 	main.position = depart.lerp(cible, p * p)    # accélère vers la fin
 	if p >= 1.0:
 		marque.visible = false
-		if absf(boeuf.position.x - cible.x) < RAYON_ATTRAPE:
-			_perdre_vie()
-		else:
-			message.text = "ESQUIVÉ !"
-			_couleur_message(Color("83e6a2"))
-		_commencer_retrait(0.45)
+		# Arrivée ici = pas de clic à temps : le bœuf est attrapé.
+		_perdre_vie()
+		if not termine_partie:
+			_commencer_retrait(0.45)
 
 
 func _etat_retrait(delta: float) -> void:
@@ -222,6 +211,7 @@ func _creer_decor() -> void:
 	fond.color = Color("24203b")
 	fond.size = Vector2(1280, 720)
 	fond.z_index = -10
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE   # sinon le fond mange le clic !
 	add_child(fond)
 	var lumiere := Polygon2D.new()
 	lumiere.color = Color("51416f")
@@ -233,11 +223,12 @@ func _creer_decor() -> void:
 	sol.position = Vector2(0, SOL_Y + 55.0)
 	sol.size = Vector2(1280, 720.0 - SOL_Y - 55.0)
 	sol.z_index = -5
+	sol.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sol)
 	# Marque rouge au sol : là où la main va tomber.
 	marque = Polygon2D.new()
 	marque.color = Color(1, 0.25, 0.25, 0.55)
-	marque.polygon = _cercle(RAYON_ATTRAPE, 24)
+	marque.polygon = _cercle(RAYON_MARQUE, 24)
 	marque.scale = Vector2(1.0, 0.18)
 	marque.z_index = -4
 	marque.visible = false
@@ -349,7 +340,7 @@ func _creer_interface() -> void:
 	hud.add_theme_color_override("font_color", Color.WHITE)
 	couche.add_child(hud)
 	instruction = Label.new()
-	instruction.text = "← → : esquiver   •   CLIC sur la main : frapper (3 coups pour gagner)"
+	instruction.text = "CLIC dans le cercle jaune : frapper la main (3 coups pour gagner)"
 	instruction.position = Vector2(0, 675)
 	instruction.size = Vector2(1280, 40)
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
