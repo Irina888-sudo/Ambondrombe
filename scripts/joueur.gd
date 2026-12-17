@@ -35,6 +35,12 @@ func _physics_process(_delta: float) -> void:
 		velocity = Input.get_vector("gauche", "droite", "haut", "bas") * vitesse
 	move_and_slide()
 	sprite.speed_scale = 1.6 if velocity != Vector2.ZERO else 1.0
+		# Bruit de pas : il joue tant que le joueur bouge.
+	var pas: AudioStreamPlayer = $Pas
+	if velocity != Vector2.ZERO and not pas.playing:
+		pas.play()
+	elif velocity == Vector2.ZERO and pas.playing:
+		pas.stop()
 
 
 func _unhandled_input(event: InputEvent) -> void:
