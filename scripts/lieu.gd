@@ -18,6 +18,7 @@ extends Node2D
 @export var nom_lieu := "lieu"
 @export var titre := "Lieu"
 @export var couleur_fond := Color("F3EFE6")
+@export var couleur_texte := Color("222E76")
 @export var dialogue_arrivee := ""
 @export_file("*.tscn") var minijeu_scene := ""
 @export var minijeu_nom := ""
@@ -28,7 +29,9 @@ var _label_hud: Label
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(couleur_fond)
-	_creer_murs()
+	# Un noeud « Limites » (forme dessinée dans la scène) remplace les murs de l'écran.
+	if not has_node("Limites"):
+		_creer_murs()
 	_creer_hud()
 	_placer_joueur()
 	if has_node("Borne"):
@@ -103,7 +106,7 @@ func _creer_hud() -> void:
 	_label_hud = Label.new()
 	_label_hud.position = Vector2(24, 16)
 	_label_hud.add_theme_font_size_override("font_size", 22)
-	_label_hud.add_theme_color_override("font_color", Color("222E76"))
+	_label_hud.add_theme_color_override("font_color", couleur_texte)
 	couche.add_child(_label_hud)
 	_maj_hud()
 

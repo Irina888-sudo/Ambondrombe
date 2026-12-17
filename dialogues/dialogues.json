@@ -2,9 +2,9 @@
   "carte_intro": {
     "nom": "Narrateur",
     "lignes": [
-      "Bienvenue ! Trois lieux t'attendent : le marché, la rivière et la colline.",
-      "Déplace-toi avec les flèches ou ZQSD. Appuie sur E pour parler ou agir.",
-      "Commence par le marché."
+      "Ton âme doit rejoindre Ambondrombe. Deux épreuves t'attendent : le zébu et le dahalo géant.",
+      "Déplace-toi avec les flèches ou ZQSD. Près d'un lieu, appuie sur E pour entrer.",
+      "Commence par attraper le zébu."
     ]
   },
   "marche_arrivee": {

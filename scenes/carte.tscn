@@ -1,120 +1,115 @@
 [gd_scene format=3 uid="uid://1iauu6k7nmb"]
 
-[ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
-[ext_resource type="Script" uid="uid://bbfeqcjr4qb7n" path="res://scripts/croix.gd" id="2_cuy7g"]
-[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
-[ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4_datav"]
+[ext_resource type="Script" path="res://scripts/decor_anime.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/minicarte.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/lieu_carte.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/epee.gd" id="6"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_4dmyh"]
-radius = 50.0
+[sub_resource type="CircleShape2D" id="zone_lieu"]
+radius = 85.0
 
-[node name="Carte" type="Node2D" unique_id=1314058622]
+[sub_resource type="CircleShape2D" id="zone_epee"]
+radius = 45.0
+
+[node name="Carte" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1")
 nom_lieu = "carte"
 titre = "La carte"
-couleur_fond = Color(0.6627451, 0.83137256, 0.9411765, 1)
+couleur_fond = Color(0, 0, 0, 1)
+couleur_texte = Color(1, 1, 1, 1)
 dialogue_arrivee = "carte_intro"
 taille_ecran = Vector2(2560, 1440)
 
-[node name="fond" type="ColorRect" parent="." unique_id=1954029248]
-visible = false
-offset_right = 2560.0
-offset_bottom = 1440.0
-color = Color(0.9137255, 0.8392157, 0.6745098, 1)
+[node name="Plateforme" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("3")
+dossier_images = "plateforme"
+images_par_seconde = 4.0
+largeur_dessin = 2560.0
 
-[node name="Ile" type="Polygon2D" parent="." unique_id=1731052196]
-color = Color(0.49803922, 0.69803923, 0.2901961, 1)
-polygon = PackedVector2Array(1280, 0, 2560, 720, 1280, 1440, 0, 720)
+[node name="Limites" type="StaticBody2D" parent="."]
 
-[node name="Tombeau" type="ColorRect" parent="." unique_id=790607859]
-offset_left = 1220.0
-offset_top = 1150.0
-offset_right = 1340.0
-offset_bottom = 1230.0
-color = Color(0.47843137, 0.45490196, 0.40784314, 1)
+[node name="Bord" type="CollisionPolygon2D" parent="Limites"]
+build_mode = 1
+polygon = PackedVector2Array(1210, 235, 2260, 808, 1970, 975, 1600, 780, 980, 1145, 245, 744)
 
-[node name="Label" type="Label" parent="Tombeau" unique_id=1791716599]
-layout_mode = 0
-offset_top = -30.0
-offset_right = 135.0
-offset_bottom = -7.0
-theme_override_colors/font_color = Color(0.36170304, 0.14489746, 0, 1)
-text = "Tombeau familial"
+[node name="LieuZebu" type="Area2D" parent="."]
+z_index = -5
+position = Vector2(610, 740)
+script = ExtResource("5")
+dossier_images = "lieu_zebu"
+destination = "res://scenes/main.tscn"
+point_retour = "DepuisZebu"
+libelle = "Attraper le zébu"
 
-[node name="croix" type="Area2D" parent="." unique_id=1954856180]
-position = Vector2(1280, 900)
-script = ExtResource("2_cuy7g")
+[node name="Forme" type="CollisionShape2D" parent="LieuZebu"]
+shape = SubResource("zone_lieu")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="croix" unique_id=1508523612]
-shape = SubResource("CircleShape2D_4dmyh")
-
-[node name="Barre1" type="ColorRect" parent="croix" unique_id=1706867308]
-offset_left = -6.0
-offset_top = -30.0
-offset_right = 6.0
-offset_bottom = 30.0
-color = Color(0.9607843, 0.9019608, 0.72156864, 1)
-
-[node name="Barre2" type="ColorRect" parent="croix" unique_id=116134817]
-offset_left = -20.0
-offset_top = -14.0
-offset_right = 20.0
-offset_bottom = -2.0
-color = Color(0.9607843, 0.9019608, 0.72156864, 1)
-
-[node name="Message" type="Label" parent="croix" unique_id=83194909]
-visible = false
-custom_minimum_size = Vector2(500, 0)
-offset_left = -250.0
-offset_top = -90.0
-offset_right = 250.0
-offset_bottom = -41.0
-text = "Prendre le Mpanjaka be ny tany pour vaincre rapidement les mauvais esprits ? (E)"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Depart" type="Marker2D" parent="." unique_id=140541395]
-position = Vector2(1280, 1250)
-
-[node name="DepuisMarche" type="Marker2D" parent="." unique_id=409190013]
-position = Vector2(700, 850)
-
-[node name="DepuisRiviere" type="Marker2D" parent="." unique_id=961788452]
-position = Vector2(1850, 630)
-
-[node name="SortieZebu" parent="." unique_id=704893422 instance=ExtResource("3")]
-position = Vector2(700, 720)
-destination = "uid://bknd7pd2qclre"
-libelle = "attrape zebu"
-message_bloque = "Le marché t'attend."
-taille = Vector2(220, 150)
-
-[node name="SortieDahalo" parent="." unique_id=1918505167 instance=ExtResource("3")]
-position = Vector2(1850, 500)
-destination = "res://scenes/lieu_2_riviere.tscn"
-libelle = "dahalo geant"
+[node name="LieuDahalo" type="Area2D" parent="."]
+z_index = -5
+position = Vector2(1940, 800)
+script = ExtResource("5")
+dossier_images = "lieu_dahalo"
+destination = "res://scenes/minijeux/minijeu_monstre.tscn"
+point_retour = "DepuisDahalo"
+minijeu_nom = "dahalo"
 drapeau_requis = "minijeu_boeuf_reussi"
 message_bloque = "Il te faut d'abord un bœuf."
-taille = Vector2(220, 150)
+libelle = "Dahalo géant"
 
-[node name="Joueur" parent="." unique_id=325606396 instance=ExtResource("2")]
-position = Vector2(1280, 1250)
+[node name="Forme" type="CollisionShape2D" parent="LieuDahalo"]
+shape = SubResource("zone_lieu")
 
-[node name="Camera2D" type="Camera2D" parent="Joueur" unique_id=82926851]
+[node name="Epee" type="Area2D" parent="."]
+position = Vector2(1215, 480)
+script = ExtResource("6")
+
+[node name="Forme" type="CollisionShape2D" parent="Epee"]
+shape = SubResource("zone_epee")
+
+[node name="Tombeau" type="Node2D" parent="."]
+position = Vector2(985, 930)
+script = ExtResource("3")
+dossier_images = "tombeau"
+largeur_dessin = 720.0
+echelle = 0.32
+pivot = Vector2(360, 540)
+
+[node name="Corps" type="StaticBody2D" parent="Tombeau"]
+
+[node name="Forme" type="CollisionPolygon2D" parent="Tombeau/Corps"]
+polygon = PackedVector2Array(0, -62, 98, -22, 0, 16, -98, -22)
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(985, 1035)
+
+[node name="DepuisZebu" type="Marker2D" parent="."]
+position = Vector2(790, 800)
+
+[node name="DepuisDahalo" type="Marker2D" parent="."]
+position = Vector2(1740, 730)
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(985, 1035)
+
+[node name="Camera2D" type="Camera2D" parent="Joueur"]
 limit_left = 0
 limit_top = 0
 limit_right = 2560
 limit_bottom = 1440
 position_smoothing_enabled = true
 
-[node name="Interface" type="CanvasLayer" parent="." unique_id=329852358]
+[node name="Interface" type="CanvasLayer" parent="."]
 
-[node name="MiniCarte" type="Control" parent="Interface" unique_id=1074931328]
+[node name="MiniCarte" type="Control" parent="Interface"]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 1004.0
 offset_top = 556.0
 offset_right = 1260.0
 offset_bottom = 700.0
-script = ExtResource("4_datav")
+mouse_filter = 2
+script = ExtResource("4")

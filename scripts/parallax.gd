@@ -1,13 +1,13 @@
 extends Node2D
 
-# Une couche de parallaxe faite avec TES images PNG (dossier assets/parallax/).
+# Une couche de parallaxe faite avec TES images PNG (dossier assets/).
 # Un PNG = UN objet (un nuage, une montagne, un sapin, une touffe d'herbe).
 # Le code le répète au hasard (taille, écart, miroir) tout le long du niveau.
 # Image absente = couche vide (pas de plantage).
 #
 # factor_x : 0 = collée à l'écran (ciel), 0.5 = loin et lent, 1 = comme le sol, 1.5 = devant (rapide).
 
-const FOLDER := "res://assets/parallax/"
+const FOLDER := "res://assets/"
 
 var camera: Camera2D
 var kind := "mountains"        # sky, clouds, mountains, firs, foreground
@@ -22,6 +22,7 @@ var base_y := 580.0            # pied des montagnes et des sapins (caché derri�
 var texture: Texture2D
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var path := FOLDER + file_name
 	if ResourceLoader.exists(path):
 		texture = load(path) as Texture2D

@@ -2,14 +2,26 @@ class_name Joueur
 extends CharacterBody2D
 ## Personnage contrôlé par le joueur (vue de dessus).
 ## Déplacement : flèches ou ZQSD. Interaction : E, Espace ou Entrée.
-## Remplacez le dessin (_draw) par un AnimatedSprite2D pour habiller le personnage.
+## Apparence : assets/balladeur_carte/.
 
 @export var vitesse := 240.0
-@export var couleur := Color("76B729")
+
+const ECHELLE := 0.11
+# Centre de l'ombre au sol, dans le dessin.
+const PIVOT := Vector2(515, 830)
+
+var sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
 	add_to_group("joueur")
+	var frames := Sprites.nouvelles_frames()
+	Sprites.ajouter(frames, "balade", "balladeur_carte", 8.0)
+	sprite = Sprites.creer(frames, ECHELLE, 1000.0, PIVOT)
+	sprite.material = ShaderMaterial.new()
+	sprite.material.shader = preload("res://scripts/contour.gdshader")
+	sprite.play("balade")
+	add_child(sprite)
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var zone: Area2D = $ZoneInteraction
 	zone.area_entered.connect(_on_zone_area_entered)
@@ -22,6 +34,7 @@ func _physics_process(_delta: float) -> void:
 	else:
 		velocity = Input.get_vector("gauche", "droite", "haut", "bas") * vitesse
 	move_and_slide()
+	sprite.speed_scale = 1.6 if velocity != Vector2.ZERO else 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -44,10 +57,3 @@ func _on_zone_area_entered(cible: Area2D) -> void:
 func _on_zone_area_exited(cible: Area2D) -> void:
 	if cible.has_method("set_proche"):
 		cible.set_proche(false)
-
-
-func _draw() -> void:
-	draw_circle(Vector2.ZERO, 18, couleur)
-	draw_arc(Vector2.ZERO, 18, 0, TAU, 32, Color("222E76"), 3.0)
-	draw_circle(Vector2(-6, -4), 3, Color("222E76"))
-	draw_circle(Vector2(6, -4), 3, Color("222E76"))

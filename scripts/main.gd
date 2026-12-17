@@ -1,7 +1,7 @@
 extends Node2D
 
 # Dialogue cinematographique, puis poursuite horizontale.
-# Palette : blanc, noir et nuances de gris uniquement.
+# Palette : violet et magenta (décor), jaune (important), rouge (danger), blanc (interface).
 
 const DIALOGUE_LINES: Array[String] = [
 	"Humain : Hé ! Attends un peu...",
@@ -10,8 +10,16 @@ const DIALOGUE_LINES: Array[String] = [
 ]
 
 const CAMERA_DIALOGUE_ZOOM := Vector2(3.4, 3.4)
-const EPINES_TEXTURE := preload("res://assets/parallax/epines.png")
-const SPIKE_HEIGHT := 60.0
+const EPINES_NOMBRE := 7
+const SPIKE_HEIGHT := 135.0
+# Texture du sol : taille d'une répétition à l'écran, et hauteur du bord peint.
+const SOL_TAILLE := Vector2(640, 320)
+const SOL_BORD := 30.0
+const SOL_COULEUR := Color("290c22")
+const COULEUR_TEXTE := Color("2a0c26")
+const COEUR_PLEIN := preload("res://assets/coeur_plein.png")
+const COEUR_VIDE := preload("res://assets/coeur_vide.png")
+const EPEE := "Mpanjaka be ny tany"
 const CAMERA_NORMAL_ZOOM := Vector2.ONE
 const ZOOM_DURATION := 1.3
 const GROUND_Y := 540.0
@@ -78,6 +86,7 @@ var visible_characters := 0
 var full_text := ""
 var chasing := false
 var game_over := false
+var victoire := false   # vrai après avoir attrapé le boeuf : on ignore les touches
 var human_jump_height := 0.0
 var human_jump_velocity := 0.0
 var bull_jump_height := 0.0
@@ -86,7 +95,11 @@ var human_hole_index := 0
 var bull_hole_index := 0
 var hint_game_over := ""
 var lives := START_LIVES
-var lives_label: Label
+var lives_label: HBoxContainer   # les coeurs
+var textures_sol: Array[Texture2D] = []
+var textures_epines: Array[Texture2D] = []
+var calque_sol: Node2D
+var calque_epines: Node2D
 var timer_label: Label
 var warning_label: Label
 var catch_label: Label
@@ -103,6 +116,8 @@ var finish_reached := false
 var chase_elapsed := 0.0
 var spike_stun := 0.0
 # Deux obstacles par écran, espacés d'environ 300 unités (≈ 8 cm à l'écran).
+const ESPRIT_ECHELLE := 0.072   # ~85 px de haut
+var frames_esprit: SpriteFrames
 const OBSTACLE_COLLISION_DISTANCE := 38.0
 # Apres un saut du joueur : l'obstacle prend de la distance, puis revient.
 const OBSTACLE_RETURN_GAP := 900.0        # distance moyenne avant le retour
@@ -117,9 +132,12 @@ func _ready() -> void:
 	_build_dialogue_ui()
 	_build_lives_ui()
 	lives_label.visible = false
+	timer_label.visible = false
 	_show_line(0)
 
 func _process(delta: float) -> void:
+	calque_sol.queue_redraw()
+	calque_epines.queue_redraw()
 	if typing:
 		type_timer += delta
 		if type_timer >= 0.035:
@@ -132,13 +150,14 @@ func _process(delta: float) -> void:
 
 	if chasing and not game_over:
 		_update_chase(delta)
-		queue_redraw()
 		if is_instance_valid(human):
 			var target := human.global_position + Vector2(300, -95)
 			camera.global_position = camera.global_position.lerp(target, min(delta * 5.0, 1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if dialogue_panel.visible and event.is_action_pressed("ui_accept"):
+	if victoire:
+		return   # on attend le retour automatique à la carte
+	if dialogue_panel.visible and not game_over and event.is_action_pressed("ui_accept"):
 		if typing:
 			typing = false
 			visible_characters = full_text.length()
@@ -163,11 +182,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("ui_up") and human_jump_height <= 1.0:
 			human_jump_velocity = JUMP_FORCE
 			get_viewport().set_input_as_handled()
-	elif game_over and event.is_action_pressed("ui_accept"):
+	elif game_over and not finish_reached and event.is_action_pressed("ui_accept"):
 		get_tree().reload_current_scene()
 
 func _build_world() -> void:
-	queue_redraw()
+	for i in [1, 2]:
+		textures_sol.append(load("res://assets/sol/sol%04d.png" % i))
+	for i in range(1, EPINES_NOMBRE + 1):
+		textures_epines.append(load("res://assets/epines/epines%04d.png" % i))
+	calque_sol = Node2D.new()
+	calque_sol.name = "CalqueSol"
+	calque_sol.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
+	add_child(calque_sol)
+	calque_sol.draw.connect(_dessiner_sol)
+
+	# Ligne d'arrivée animée.
+	var arrivee_frames := Sprites.nouvelles_frames()
+	Sprites.ajouter(arrivee_frames, "arrivee", "finish_line", 8.0)
+	var arrivee := Sprites.creer(arrivee_frames, 0.36, 600.0, Vector2(300, 975))
+	arrivee.position = Vector2(FINISH_X, _ground_y_at(FINISH_X) + 6.0)
+	arrivee.play("arrivee")
+	add_child(arrivee)
 
 	human = Node2D.new()
 	human.name = "PersonnageHumain"
@@ -178,7 +213,7 @@ func _build_world() -> void:
 
 	bull = Node2D.new()
 	bull.name = "Boeuf"
-	bull.position = Vector2(790, GROUND_Y)
+	bull.position = Vector2(790, _ground_y_at(790.0))
 	bull.set_script(_actor_script())
 	bull.set("actor_kind", "bull")
 	add_child(bull)
@@ -191,25 +226,26 @@ func _build_world() -> void:
 	add_child(camera)
 	camera.make_current()
 	_build_parallax()
-	var calque_epines := Node2D.new()
+	calque_epines = Node2D.new()
 	calque_epines.name = "CalqueEpines"
-	calque_epines.z_index = 9
+	calque_epines.z_index = -1   # derrière le bord peint du sol
 	add_child(calque_epines)
-	calque_epines.draw.connect(_dessiner_epines.bind(calque_epines))
+	calque_epines.draw.connect(_dessiner_epines)
 
 func _build_parallax() -> void:
 	# Fond clair par défaut (si une image manque, la couche reste vide).
-	RenderingServer.set_default_clear_color(Color(0.94, 0.94, 0.94))
-	# Couches : [type, fichier PNG dans assets/parallax/, vitesse, z, graine, taille].
+	RenderingServer.set_default_clear_color(Color("b98aa8"))
+	# Couches : [type, fichier PNG dans assets/, vitesse, z, graine, taille].
+	# 7e valeur facultative : brume (0 = couleur du PNG, 1 = couleur du ciel), pour éloigner une couche.
 	# vitesse : 0 = fixe, petit = loin et lent, 1 = comme le sol, > 1 = devant (plus vite).
 	var layers := [
-		["sky", "sky.png", 0.0, -20, 1, 1.0],
-		["clouds", "clouds.png", 0.06, -19, 2, 1.0],
-		["mountains", "mountains.png", 0.15, -18, 3, 1.0],
-		["mountains", "mountains.png", 0.30, -17, 4, 0.7],
-		["firs", "firs.png", 0.55, -16, 5, 0.7],
-		["firs", "firs.png", 0.80, -15, 6, 1.2],
-		["foreground", "foreground.png", 1.55, 8, 7, 1.0]
+		["sky", "ciel.png", 0.0, -20, 1, 1.0],
+		["clouds", "nuage.png", 0.06, -19, 2, 1.1],
+		["mountains", "montagne.png", 0.15, -18, 3, 1.35, 0.55],
+		["mountains", "montagne.png", 0.30, -17, 4, 0.9, 0.2],
+		["firs", "groupe_sapin.png", 0.55, -16, 5, 0.9, 0.35],
+		["firs", "groupe_sapin.png", 0.80, -15, 6, 1.2],
+		["foreground", "herbe_premier_plan.png", 1.55, 8, 7, 1.3]
 	]
 	for data in layers:
 		var layer := Node2D.new()
@@ -225,6 +261,11 @@ func _build_parallax() -> void:
 		layer.set("x_min", -1000.0)
 		layer.set("x_max", FINISH_X * float(data[2]) + 1600.0)
 		layer.z_index = data[3]
+		if data[0] != "sky":
+			var brume := ShaderMaterial.new()
+			brume.shader = preload("res://scripts/brume.gdshader")
+			brume.set_shader_parameter("force", data[6] if data.size() > 6 else 0.0)
+			layer.material = brume
 		add_child(layer)
 
 func _actor_script() -> Script:
@@ -245,6 +286,7 @@ func _build_dialogue_ui() -> void:
 	speech_tail_outline.default_color = Color.BLACK
 	speech_tail_outline.closed = true
 	speech_tail_outline.z_index = 1
+	speech_tail_outline.modulate.a = 0.0   # la boîte peinte n'a pas de contour
 	dialogue_layer.add_child(speech_tail_outline)
 
 	dialogue_panel = PanelContainer.new()
@@ -254,15 +296,13 @@ func _build_dialogue_ui() -> void:
 	dialogue_panel.z_index = 2
 	dialogue_layer.add_child(dialogue_panel)
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color.WHITE
-	style.border_color = Color.BLACK
-	style.set_border_width_all(4)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 26
-	style.content_margin_right = 26
-	style.content_margin_top = 18
-	style.content_margin_bottom = 12
+	var style := StyleBoxTexture.new()
+	style.texture = load("res://assets/boite_dialogue.png")
+	style.region_rect = Rect2(Vector2.ZERO, style.texture.get_size() * Vector2(1.0, 0.8))
+	style.content_margin_left = 48
+	style.content_margin_right = 48
+	style.content_margin_top = 24
+	style.content_margin_bottom = 26
 	dialogue_panel.add_theme_stylebox_override("panel", style)
 
 	var column := VBoxContainer.new()
@@ -270,40 +310,43 @@ func _build_dialogue_ui() -> void:
 	dialogue_panel.add_child(column)
 
 	dialogue_label = Label.new()
-	dialogue_label.add_theme_color_override("font_color", Color.BLACK)
+	dialogue_label.add_theme_color_override("font_color", COULEUR_TEXTE)
 	dialogue_label.add_theme_font_size_override("font_size", 25)
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(dialogue_label)
 
 	hint_label = Label.new()
 	hint_label.text = "ESPACE / ENTRÉE : continuer"
-	hint_label.add_theme_color_override("font_color", Color(0.3, 0.3, 0.3))
+	hint_label.add_theme_color_override("font_color", Color("8a3a74"))
 	hint_label.add_theme_font_size_override("font_size", 16)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	column.add_child(hint_label)
 
 func _build_lives_ui() -> void:
-	lives_label = Label.new()
-	lives_label.position = Vector2(28, 22)
-	lives_label.add_theme_color_override("font_color", Color.BLACK)
-	lives_label.add_theme_font_size_override("font_size", 30)
-	lives_label.text = "VIES : ♥ ♥ ♥ ♥ ♥"
+	lives_label = HBoxContainer.new()
+	lives_label.position = Vector2(26, 18)
+	for i in START_LIVES:
+		lives_label.add_child(_icone(COEUR_PLEIN, Vector2(46, 46)))
+	if GameState.a_objet(EPEE):
+		# L'épée est dans l'inventaire : un seul coup suffit.
+		var epee := _icone(load("res://assets/epee/epee0001.png"), Vector2(60, 46))
+		lives_label.add_child(epee)
 	dialogue_layer.add_child(lives_label)
 
 	timer_label = Label.new()
 	timer_label.position = Vector2(1020, 22)
 	timer_label.size = Vector2(230, 45)
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	timer_label.add_theme_color_override("font_color", Color.BLACK)
+	_texte_blanc(timer_label)
 	timer_label.add_theme_font_size_override("font_size", 30)
 	timer_label.text = "TEMPS : %d" % int(CHASE_DURATION)
 	dialogue_layer.add_child(timer_label)
 
 	warning_label = Label.new()
 	warning_label.position = Vector2(28, 80)
-	warning_label.add_theme_color_override("font_color", Color.BLACK)
+	_texte_blanc(warning_label)
 	warning_label.add_theme_font_size_override("font_size", 24)
-	warning_label.text = "◄ OBSTACLE DERRIÈRE !  Touche GAUCHE puis ESPACE"
+	warning_label.text = "ESPRIT DERRIÈRE !  Touche GAUCHE puis ESPACE"
 	warning_label.visible = false
 	dialogue_layer.add_child(warning_label)
 
@@ -311,18 +354,32 @@ func _build_lives_ui() -> void:
 	catch_label.position = Vector2(380, 640)
 	catch_label.size = Vector2(520, 45)
 	catch_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	catch_label.add_theme_color_override("font_color", Color.BLACK)
+	_texte_blanc(catch_label)
 	catch_label.add_theme_font_size_override("font_size", 30)
 	catch_label.text = "ESPACE : attraper le boeuf !"
 	catch_label.visible = false
 	dialogue_layer.add_child(catch_label)
 
 func _refresh_lives_ui() -> void:
-	if is_instance_valid(lives_label):
-		var hearts := ""
-		for i in range(lives):
-			hearts += "♥ "
-		lives_label.text = "VIES : " + hearts
+	for i in START_LIVES:
+		var coeur: TextureRect = lives_label.get_child(i)
+		coeur.texture = COEUR_PLEIN if i < lives else COEUR_VIDE
+
+
+func _icone(texture: Texture2D, taille: Vector2) -> TextureRect:
+	var icone := TextureRect.new()
+	icone.texture = texture
+	icone.custom_minimum_size = taille
+	icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	return icone
+
+
+func _texte_blanc(label: Label) -> void:
+	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_color_override("font_outline_color", COULEUR_TEXTE)
+	label.add_theme_constant_override("outline_size", 8)
+
 
 func _show_line(index: int) -> void:
 	full_text = DIALOGUE_LINES[index]
@@ -339,11 +396,11 @@ func _show_line(index: int) -> void:
 func _focus_camera_on(speaker: Node2D) -> void:
 	var tween := create_tween()
 	tween.set_parallel(true)
-	tween.tween_property(camera, "global_position", speaker.global_position + Vector2(0, -8), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(camera, "global_position", speaker.global_position + Vector2(0, -92), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(camera, "zoom", CAMERA_DIALOGUE_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _update_speech_tail(human_speaking: bool) -> void:
-	var tail_x := 330.0 if human_speaking else 650.0
+	var tail_x := 330.0 if human_speaking else 360.0
 	var points := PackedVector2Array([
 		Vector2(tail_x, 0),
 		Vector2(tail_x + 42, 0),
@@ -377,6 +434,7 @@ func _update_chase(delta: float) -> void:
 	# Pause après les épines : le joueur clignote, tout est figé.
 	if spike_stun > 0.0:
 		spike_stun -= delta
+		human.set("moving", false)
 		human.visible = int(spike_stun * 10.0) % 2 == 0
 		if spike_stun <= 0.0:
 			human.visible = true
@@ -397,6 +455,7 @@ func _update_chase(delta: float) -> void:
 	human.position.x = clampf(human.position.x, 470.0, FINISH_X)
 	# La tête se tourne : gauche = vers l'arrière, droite = vers l'avant.
 	human.set("facing", facing_direction)
+	human.set("moving", move_direction != 0.0)
 
 	# Phase 1 : le boeuf s'enfuit vite vers la droite, plus vite que le personnage.
 	var second_bull_x := 470.0 + (FINISH_X - 470.0) * 0.70
@@ -410,6 +469,7 @@ func _update_chase(delta: float) -> void:
 			bull.position.x = camera.global_position.x + 680.0
 	elif bull_second_run:
 		bull.position.x = move_toward(bull.position.x, bull_finish_position, BULL_FINAL_SPEED * delta)
+	bull.set("moving", not bull_70_triggered or absf(bull.position.x - bull_finish_position) > 2.0)
 	_place_bull_on_ground()
 	bull.visible = bull.position.x <= camera.global_position.x + 700.0
 
@@ -442,6 +502,8 @@ func _update_chase(delta: float) -> void:
 	human.set("visual_jump_height", human_jump_height)
 	human.queue_redraw()
 	_update_obstacles(delta)
+	if game_over:
+		return
 
 	if chase_elapsed >= CHASE_DURATION:
 		_end_game("Temps écoulé ! Réessaie.")
@@ -598,27 +660,23 @@ func _make_obstacle_chase(obstacle: Node2D) -> void:
 	obstacle.set_meta("attack", randf() < OBSTACLE_ATTACK_CHANCE)
 	# Au hasard : recule vite, ou continue tout droit a vitesse normale.
 	obstacle.set_meta("back_speed", OBSTACLE_CHASE_SPEED * 0.9 if randf() < 0.5 else OBSTACLE_SPEED)
-	var shape := obstacle.get_node_or_null("Shape") as Polygon2D
-	if shape:
-		shape.color = Color(0.0, 0.0, 0.0)
-	var outline := obstacle.get_node_or_null("Outline") as Line2D
-	if outline:
-		outline.default_color = Color(0.65, 0.65, 0.65)
-		outline.width = 4.0
+	# Furieux : plus grand et plus agité.
+	var sprite: AnimatedSprite2D = obstacle.get_node("Sprite")
+	sprite.scale *= 1.2
+	sprite.speed_scale = 2.0
 
 
 func _blink_obstacle(obstacle: Node2D, time_left: float, reset := false) -> void:
-	# Clignote noir / blanc (signal avant l'attaque).
-	var shape := obstacle.get_node_or_null("Shape") as Polygon2D
-	if shape == null:
-		return
-	if reset:
-		shape.color = Color(0.0, 0.0, 0.0)
-		return
-	shape.color = Color.WHITE if int(time_left * 10.0) % 2 == 0 else Color.BLACK
+	# Clignote noir / rouge (signal avant l'attaque).
+	var sprite: AnimatedSprite2D = obstacle.get_node("Sprite")
+	var rouge := not reset and int(time_left * 10.0) % 2 == 0
+	var anim := "ghost_hit" if rouge else "ghost"
+	if sprite.animation != anim:
+		sprite.play(anim)
 
 
 func _catch_bull() -> void:
+	victoire = true
 	finish_reached = true
 	chasing = false
 	bull.visible = true
@@ -628,11 +686,11 @@ func _catch_bull() -> void:
 	GameState.enregistrer_minijeu("boeuf", true, lives * 100)
 	# Attend 2 secondes, puis retour sur la carte, à côté du zébu.
 	await get_tree().create_timer(2.0).timeout
-	GameState.point_arrivee = "DepuisMarche"
+	GameState.point_arrivee = "DepuisZebu"
 	Transition.aller_vers("res://scenes/carte.tscn")
 
 
-func _place_bull_on_ground() -> void:
+func _place_bull_on_ground() -> void: 
 	# Le boeuf suit le relief et saute par-dessus les trous.
 	var bull_y := _ground_y_at(bull.position.x)
 	if _is_over_hole(bull.position.x):
@@ -656,38 +714,48 @@ func _move_obstacle_out_of_hole(x: float) -> float:
 
 
 func _spawn_obstacle(spawn_x: float) -> void:
-	var triangle := Node2D.new()
-	triangle.name = "ObstacleTriangle"
-	triangle.position = Vector2(spawn_x, _ground_y_at(spawn_x) - 25.0)
-	add_child(triangle)
+	var esprit := Node2D.new()
+	esprit.name = "Esprit"
+	esprit.position = Vector2(spawn_x, _ground_y_at(spawn_x) - 25.0)
+	add_child(esprit)
 
-	var shape := Polygon2D.new()
-	shape.polygon = PackedVector2Array([
-		Vector2(-28, 0), Vector2(20, -20), Vector2(20, 20)
-	])
-	shape.name = "Shape"
-	shape.color = Color(0.18, 0.18, 0.18)
-	triangle.add_child(shape)
+	var sprite := Sprites.creer(_frames_esprit(), ESPRIT_ECHELLE, 1024.0, Vector2(500, 1200))
+	sprite.name = "Sprite"
+	sprite.position.y = 18.0   # l'esprit flotte juste au-dessus du sol
+	sprite.play("ghost")
+	# Après un coup, il reprend son animation normale.
+	sprite.animation_finished.connect(func(): sprite.play("ghost"))
+	esprit.add_child(sprite)
+	esprit.set_meta("chase", false)
+	esprit.set_meta("mode", "approach")
+	obstacles.append(esprit)
 
-	var outline := Line2D.new()
-	outline.points = PackedVector2Array([
-		Vector2(-28, 0), Vector2(20, -20),
-		Vector2(20, 20), Vector2(-28, 0)
-	])
-	outline.name = "Outline"
-	outline.width = 3.0
-	outline.default_color = Color.BLACK
-	triangle.add_child(outline)
-	triangle.set_meta("chase", false)
-	triangle.set_meta("mode", "approach")
-	obstacles.append(triangle)
+
+func _frames_esprit() -> SpriteFrames:
+	if frames_esprit == null:
+		frames_esprit = Sprites.nouvelles_frames()
+		Sprites.ajouter(frames_esprit, "ghost", "ghost", 9.0, true)
+		Sprites.ajouter(frames_esprit, "ghost_hit", "ghost_hit", 14.0, false)
+	return frames_esprit
+
+
+func _tuer_esprit(esprit: Node2D) -> void:
+	# Il devient rouge, gonfle et disparaît.
+	obstacles.erase(esprit)
+	var sprite: AnimatedSprite2D = esprit.get_node("Sprite")
+	sprite.play("ghost_hit")
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(esprit, "modulate:a", 0.0, 0.35)
+	tween.tween_property(esprit, "scale", esprit.scale * 1.4, 0.35)
+	tween.chain().tween_callback(esprit.queue_free)
 
 
 func _attack_obstacle() -> void:
 	# L'espace déclenche une attaque devant le personnage.
 	attack_timer = 0.25
+	human.call("attaquer")
 	# Avec le Mpanjaka be ny tany pris sur la carte : 1 coup suffit. Sinon : 2.
-	var coups_necessaires := 1 if GameState.a_objet("mpanjaka_be_ny_tany") else 2
+	var coups_necessaires := 1 if GameState.a_objet(EPEE) else 2
 	for obstacle in obstacles.duplicate():
 		if not is_instance_valid(obstacle):
 			obstacles.erase(obstacle)
@@ -698,13 +766,11 @@ func _attack_obstacle() -> void:
 			var coups: int = obstacle.get_meta("coups", 0) + 1
 			obstacle.set_meta("coups", coups)
 			if coups >= coups_necessaires:
-				obstacles.erase(obstacle)
-				obstacle.queue_free()
+				_tuer_esprit(obstacle)
 			else:
-				# Touché mais pas mort : il devient gris clair et recule un peu.
-				var shape := obstacle.get_node_or_null("Shape") as Polygon2D
-				if shape:
-					shape.color = Color(0.7, 0.7, 0.7)
+				# Touché mais pas mort : il rougit, pâlit et recule un peu.
+				obstacle.get_node("Sprite").play("ghost_hit")
+				obstacle.modulate.a = 0.65
 				obstacle.position.x += 60.0 * facing_direction
 
 func _human_body_has_ground_support() -> bool:
@@ -733,6 +799,7 @@ func _end_game(message: String) -> void:
 	if is_instance_valid(catch_label):
 		catch_label.visible = false
 	chasing = false
+	human.set("moving", false)
 	dialogue_panel.visible = true
 	speech_tail.visible = false
 	speech_tail_outline.visible = false
@@ -751,46 +818,43 @@ func _ground_y_at(x: float) -> float:
 			return lerpf(a.y, b.y, clampf(t, 0.0, 1.0))
 	return GROUND_PROFILE[GROUND_PROFILE.size() - 1].y
 
-func _draw() -> void:
-	# Le fond (ciel, montagnes, sapins) est dessiné par les couches de parallaxe.
+## Sol peint (sol0001, sol0002) qui suit le relief, bande par bande.
+func _dessiner_sol() -> void:
+	var texture := textures_sol[int(Time.get_ticks_msec() / 250.0) % textures_sol.size()]
+	var demi_ecran := 700.0 / camera.zoom.x
+	var pas := 20.0
+	var x := floorf((camera.global_position.x - demi_ecran) / pas) * pas
+	var fin := camera.global_position.x + demi_ecran
+	var blanc := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
+	while x < fin:
+		var y1 := _ground_y_at(x) - SOL_BORD
+		var y2 := _ground_y_at(x + pas) - SOL_BORD
+		var u1 := x / SOL_TAILLE.x
+		var u2 := (x + pas) / SOL_TAILLE.x
+		var bas := Vector2(0, SOL_TAILLE.y - 2.0)
+		calque_sol.draw_rect(Rect2(x, minf(y1, y2) + bas.y - 8.0, pas, 700.0), SOL_COULEUR)
+		calque_sol.draw_polygon(
+			PackedVector2Array([Vector2(x, y1), Vector2(x + pas, y2), Vector2(x + pas, y2) + bas, Vector2(x, y1) + bas]),
+			blanc,
+			PackedVector2Array([Vector2(u1, 0), Vector2(u2, 0), Vector2(u2, 0.99), Vector2(u1, 0.99)]),
+			texture)
+		x += pas
 
-	# Plateformes en relief : pentes, bosses et descentes. Les trous restent vides.
-	_draw_platform(0.0, FINISH_X)
-	# Ligne d'arrivée dessinée au premier plan.
-	draw_line(Vector2(FINISH_X, 120), Vector2(FINISH_X, 650), Color.BLACK, 8.0)
-	draw_string(ThemeDB.fallback_font, Vector2(FINISH_X - 65, 105), "ARRIVEE", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.BLACK)
-	if attack_timer > 0.0 and is_instance_valid(human):
-		var attack_start := human.position + Vector2(16.0 * facing_direction, -35.0)
-		var attack_end := attack_start + Vector2(75.0 * facing_direction, 0.0)
-		draw_line(attack_start, attack_end, Color.BLACK, 6.0)
-		draw_arc(attack_end, 18.0, -1.2, 1.2, 12, Color.BLACK, 3.0)
 
-func _draw_platform(from_x: float, to_x: float) -> void:
-	if to_x <= from_x:
-		return
-	var surface := PackedVector2Array()
-	var x := from_x
-	while x < to_x:
-		surface.append(Vector2(x, _ground_y_at(x)))
-		x += 35.0
-	surface.append(Vector2(to_x, _ground_y_at(to_x)))
-	var polygon := surface.duplicate()
-	polygon.append(Vector2(to_x, 850))
-	polygon.append(Vector2(from_x, 850))
-	draw_colored_polygon(polygon, Color(0.25, 0.25, 0.25))
-	draw_polyline(surface, Color.BLACK, 5.0, true)
-	
-func _dessiner_epines(calque: Node2D) -> void:
-	for gap in HOLES:
-		var gauche := Vector2(gap.x, _ground_y_at(gap.x))
-		var droite := Vector2(gap.y, _ground_y_at(gap.y))
+func _dessiner_epines() -> void:
+	var image := int(Time.get_ticks_msec() / 110.0)
+	for i in HOLES.size():
+		var gap := HOLES[i]
+		var gauche := Vector2(gap.x - 14.0, _ground_y_at(gap.x - 14.0))
+		var droite := Vector2(gap.y + 14.0, _ground_y_at(gap.y + 14.0))
 		var points := PackedVector2Array([
-			gauche + Vector2(0, -SPIKE_HEIGHT), droite + Vector2(0, -SPIKE_HEIGHT),
-			droite + Vector2(0, 8), gauche + Vector2(0, 8)
+			gauche + Vector2(0, 14.0 - SPIKE_HEIGHT), droite + Vector2(0, 14.0 - SPIKE_HEIGHT),
+			droite + Vector2(0, 14), gauche + Vector2(0, 14)
 		])
 		var uvs := PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)])
-		calque.draw_colored_polygon(points, Color.WHITE, uvs, EPINES_TEXTURE)
-		
+		calque_epines.draw_colored_polygon(points, Color.WHITE, uvs, textures_epines[(image + i * 2) % textures_epines.size()])
+
+
 func _toucher_epines() -> void:
 	lives -= 1
 	_refresh_lives_ui()
