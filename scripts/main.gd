@@ -638,6 +638,7 @@ func _update_obstacles(delta: float) -> void:
 		if absf(obstacle.position.x - human.position.x) < OBSTACLE_COLLISION_DISTANCE and absf(obstacle.position.y - (human.position.y - 25.0)) < 65.0:
 			lives -= 1
 			_refresh_lives_ui()
+			$SonEspritMoquerie.play()
 			obstacles.erase(obstacle)
 			obstacle.queue_free()
 			if lives <= 0:
@@ -731,6 +732,7 @@ func _spawn_obstacle(spawn_x: float) -> void:
 	esprit.set_meta("chase", false)
 	esprit.set_meta("mode", "approach")
 	obstacles.append(esprit)
+	$SonEspritApparition.play(0.1)
 
 
 func _frames_esprit() -> SpriteFrames:
@@ -744,6 +746,7 @@ func _frames_esprit() -> SpriteFrames:
 func _tuer_esprit(esprit: Node2D) -> void:
 	# Il devient rouge, gonfle et disparaît.
 	obstacles.erase(esprit)
+	$SonEspritDetruit.play()
 	var sprite: AnimatedSprite2D = esprit.get_node("Sprite")
 	sprite.play("ghost_hit")
 	var tween := create_tween().set_parallel(true)
@@ -774,6 +777,7 @@ func _attack_obstacle() -> void:
 				obstacle.get_node("Sprite").play("ghost_hit")
 				obstacle.modulate.a = 0.65
 				obstacle.position.x += 60.0 * facing_direction
+				$SonEspritTouche.play()
 
 func _human_body_has_ground_support() -> bool:
 	# Le personnage fait 26 unités de large : ses pieds peuvent toucher

@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" uid="uid://ccldcp01b2fdq" path="res://scripts/main.gd" id="1"]
 [ext_resource type="AudioStream" uid="uid://jyay6mgy7g1m" path="res://assets/sons/fond/boeuf.mp3" id="2_0wfyh"]
+[ext_resource type="AudioStream" uid="uid://ccm3lni2febgw" path="res://assets/sons/esprit/apparition.wav" id="3_tefeu"]
+[ext_resource type="AudioStream" uid="uid://g6wpkoi6vnjc" path="res://assets/sons/esprit/touche.mp3" id="4_o6xl0"]
+[ext_resource type="AudioStream" uid="uid://deetvpp3ifh41" path="res://assets/sons/esprit/detruit.mp3" id="5_tipki"]
+[ext_resource type="AudioStream" uid="uid://cpcnpqjs1hqpp" path="res://assets/sons/esprit/moquerie.mp3" id="6_85g3d"]
 
 [node name="Main" type="Node2D" unique_id=1702909139]
 script = ExtResource("1")
@@ -10,3 +14,16 @@ script = ExtResource("1")
 stream = ExtResource("2_0wfyh")
 volume_db = -8.0
 autoplay = true
+
+[node name="SonEspritApparition" type="AudioStreamPlayer" parent="." unique_id=458461003]
+stream = ExtResource("3_tefeu")
+volume_db = -4.0
+
+[node name="SonEspritTouche" type="AudioStreamPlayer" parent="." unique_id=175889847]
+stream = ExtResource("4_o6xl0")
+
+[node name="SonEspritDetruit" type="AudioStreamPlayer" parent="." unique_id=212854148]
+stream = ExtResource("5_tipki")
+
+[node name="SonEspritMoquerie" type="AudioStreamPlayer" parent="." unique_id=1981491148]
+stream = ExtResource("6_85g3d")
