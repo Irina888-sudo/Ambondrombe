@@ -1,7 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dup1vmtgy4wwe"]
 
-[ext_resource type="Script" path="res://scripts/minijeu_monstre.gd" id="1"]
+[ext_resource type="Script" uid="uid://mbwjcpkyw77d" path="res://scripts/minijeu_monstre.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://ceqgi5w8qq8tj" path="res://assets/sons/fond/monstre.mp3" id="2_n2tjq"]
 
-[node name="MinijeuMonstre" type="Node2D"]
+[node name="MinijeuMonstre" type="Node2D" unique_id=1943489215]
 script = ExtResource("1")
 nom_minijeu = "monstre_test"
+
+[node name="Monstre" type="AudioStreamPlayer" parent="." unique_id=597912553]
+stream = ExtResource("2_n2tjq")
+volume_db = -8.0
+autoplay = true

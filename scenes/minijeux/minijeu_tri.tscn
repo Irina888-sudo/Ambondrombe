@@ -1,7 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://dvfokko6872d7"]
 
-[ext_resource type="Script" path="res://scripts/minijeu_tri.gd" id="1"]
+[ext_resource type="Script" uid="uid://dlxq4ay2nbm3p" path="res://scripts/minijeu_tri.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://b6l7do055rjrj" path="res://assets/sons/fond/tri.mp3" id="2_mylkg"]
 
-[node name="MinijeuTri" type="Node2D"]
+[node name="MinijeuTri" type="Node2D" unique_id=1885225248]
 script = ExtResource("1")
 nom_minijeu = "tri_test"
+
+[node name="tri" type="AudioStreamPlayer" parent="." unique_id=900526751]
+stream = ExtResource("2_mylkg")
+volume_db = -8.0
+autoplay = true
