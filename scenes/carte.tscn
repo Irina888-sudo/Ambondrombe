@@ -19,7 +19,7 @@ radius = 45.0
 y_sort_enabled = true
 script = ExtResource("1")
 nom_lieu = "carte"
-titre = "La carte"
+titre = "Sarin-tany"
 couleur_fond = Color(0, 0, 0, 1)
 couleur_texte = Color(1, 1, 1, 1)
 dialogue_arrivee = "carte_intro"
@@ -45,7 +45,7 @@ script = ExtResource("5")
 dossier_images = "lieu_zebu"
 destination = "res://scenes/main.tscn"
 point_retour = "DepuisZebu"
-libelle = "Attraper le zébu"
+libelle = "Valamaty"
 
 [node name="Forme" type="CollisionShape2D" parent="LieuZebu" unique_id=1729718236]
 shape = SubResource("zone_lieu")
@@ -60,7 +60,7 @@ point_retour = "DepuisDahalo"
 minijeu_nom = "dahalo"
 drapeau_requis = "minijeu_boeuf_reussi"
 message_bloque = "Il te faut d'abord un bœuf."
-libelle = "Dahalo géant"
+libelle = "Aza oMenabila"
 
 [node name="Forme" type="CollisionShape2D" parent="LieuDahalo" unique_id=1542768324]
 shape = SubResource("zone_lieu")
