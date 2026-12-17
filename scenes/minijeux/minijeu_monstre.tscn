@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" uid="uid://mbwjcpkyw77d" path="res://scripts/minijeu_monstre.gd" id="1"]
 [ext_resource type="AudioStream" uid="uid://ceqgi5w8qq8tj" path="res://assets/sons/fond/monstre.mp3" id="2_n2tjq"]
+[ext_resource type="AudioStream" uid="uid://61bp60s455m3" path="res://assets/sons/minijeu_dahalo/main_elan.mp3" id="3_dttku"]
+[ext_resource type="AudioStream" uid="uid://owcu0avac6ia" path="res://assets/sons/minijeu_dahalo/dahalo_rire.mp3" id="4_eo5ws"]
+[ext_resource type="AudioStream" uid="uid://55jqsgco6mr8" path="res://assets/sons/minijeu_dahalo/coup_main.mp3" id="5_mxww8"]
+[ext_resource type="AudioStream" uid="uid://cf3fhlu3cppm" path="res://assets/sons/minijeu_dahalo/boeuf_attrape.mp3" id="6_oqmiq"]
+[ext_resource type="AudioStream" uid="uid://c3nhfdfehtgwb" path="res://assets/sons/minijeu_dahalo/boeuf_sauve.mp3" id="7_ijgga"]
 
 [node name="MinijeuMonstre" type="Node2D" unique_id=1943489215]
 script = ExtResource("1")
@@ -11,3 +16,18 @@ nom_minijeu = "monstre_test"
 stream = ExtResource("2_n2tjq")
 volume_db = -8.0
 autoplay = true
+
+[node name="SonElan" type="AudioStreamPlayer" parent="." unique_id=292608604]
+stream = ExtResource("3_dttku")
+
+[node name="SonDefaite" type="AudioStreamPlayer" parent="." unique_id=1918008697]
+stream = ExtResource("4_eo5ws")
+
+[node name="SonCoup" type="AudioStreamPlayer" parent="." unique_id=1786234246]
+stream = ExtResource("5_mxww8")
+
+[node name="SonAttrape" type="AudioStreamPlayer" parent="." unique_id=217897417]
+stream = ExtResource("6_oqmiq")
+
+[node name="SonVictoire" type="AudioStreamPlayer" parent="." unique_id=1663001920]
+stream = ExtResource("7_ijgga")

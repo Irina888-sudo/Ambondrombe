@@ -9,6 +9,9 @@
 [ext_resource type="AudioStream" uid="uid://c7owixkbh5dpi" path="res://assets/sons/minijeu_boeuf/epines.mp3" id="7_o6xl0"]
 [ext_resource type="AudioStream" uid="uid://ddd80dkg88bfj" path="res://assets/sons/minijeu_boeuf/course.ogg" id="8_tipki"]
 [ext_resource type="AudioStream" uid="uid://bpt2axdl1uqus" path="res://assets/sons/minijeu_boeuf/defaite.mp3" id="9_85g3d"]
+[ext_resource type="AudioStream" uid="uid://ckay0oe6uf1j2" path="res://assets/sons/boeuf/meuh_loin.mp3" id="10_eb6dy"]
+[ext_resource type="AudioStream" uid="uid://cn3rmdn1w4c7u" path="res://assets/sons/boeuf/meuh_attrape.mp3" id="11_trceg"]
+[ext_resource type="AudioStream" uid="uid://b7p7jup1jswf4" path="res://assets/sons/boeuf/meuh_dialogue.mp3" id="12_a8y0u"]
 
 [node name="Main" type="Node2D" unique_id=1702909139]
 script = ExtResource("1")
@@ -40,3 +43,12 @@ volume_db = -6.0
 
 [node name="SonDefaite" type="AudioStreamPlayer" parent="." unique_id=1945761668]
 stream = ExtResource("9_85g3d")
+
+[node name="MeuhLoin" type="AudioStreamPlayer" parent="." unique_id=2056508619]
+stream = ExtResource("10_eb6dy")
+
+[node name="MeuhAttrape" type="AudioStreamPlayer" parent="." unique_id=977614683]
+stream = ExtResource("11_trceg")
+
+[node name="MeuhDialogue" type="AudioStreamPlayer" parent="." unique_id=147724398]
+stream = ExtResource("12_a8y0u")

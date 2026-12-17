@@ -111,6 +111,7 @@ func _etat_vise(delta: float) -> void:
 		marque.position = Vector2(cible.x, SOL_Y + 55.0)
 		marque.visible = true
 		etat = Etat.ETIRE
+		$SonElan.play()
 		t_etat = 0.0
 		message.text = "CLIQUE dans le cercle jaune !"
 		_couleur_message(Color("ffd166"))
@@ -150,6 +151,8 @@ func _commencer_retrait(duree: float) -> void:
 
 func _frapper() -> void:
 	marque.visible = false
+	$SonElan.stop()
+	$SonCoup.play()
 	coups += 1
 	message.text = "COUP ! %d / %d" % [coups, COUPS_VICTOIRE]
 	_couleur_message(Color("83e6a2"))
@@ -163,6 +166,7 @@ func _frapper() -> void:
 
 func _perdre_vie() -> void:
 	vies -= 1
+	$SonAttrape.play()
 	message.text = "AÏE ! LE BŒUF EST ATTRAPÉ !"
 	_couleur_message(Color("ff5555"))
 	_clignoter(boeuf, Color(1, 0.3, 0.3))
@@ -176,12 +180,16 @@ func _gagner() -> void:
 	marque.visible = false
 	message.text = "LE MONSTRE EST VAINCU !"
 	_couleur_message(Color("83e6a2"))
-	terminer(true, vies * 100)    # enregistre la victoire et retourne au lieu
+	$SonVictoire.play()
+	# On laisse le bœuf meugler avant de revenir sur la carte.
+	await get_tree().create_timer(1.5).timeout
+	terminer(true, vies * 100)
 
 
 func _echouer() -> void:
 	termine_partie = true
 	marque.visible = false
+	$SonDefaite.play()
 	message.text = "Le monstre a pris le bœuf… on recommence !"
 	_couleur_message(Color("ff5555"))
 	await get_tree().create_timer(1.8).timeout
