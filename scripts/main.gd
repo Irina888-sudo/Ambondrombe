@@ -394,6 +394,9 @@ func _show_line(index: int) -> void:
 	var human_speaking := full_text.begins_with("Era")
 	_focus_camera_on(human if human_speaking else bull)
 	_update_speech_tail(human_speaking)
+	if not human_speaking:
+		# C'est le bœuf qui parle : il meugle.
+		$MeuhDialogue.play()
 
 func _focus_camera_on(speaker: Node2D) -> void:
 	var tween := create_tween()
@@ -476,6 +479,7 @@ func _update_chase(delta: float) -> void:
 			bull_70_triggered = true
 			bull_second_run = true
 			bull.position.x = camera.global_position.x + 680.0
+			$MeuhLoin.play()
 	elif bull_second_run:
 		bull.position.x = move_toward(bull.position.x, bull_finish_position, BULL_FINAL_SPEED * delta)
 	bull.set("moving", not bull_70_triggered or absf(bull.position.x - bull_finish_position) > 2.0)
@@ -687,6 +691,7 @@ func _blink_obstacle(obstacle: Node2D, time_left: float, reset := false) -> void
 
 func _catch_bull() -> void:
 	victoire = true
+	$MeuhAttrape.play()
 	finish_reached = true
 	chasing = false
 	bull.visible = true
