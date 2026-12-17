@@ -29,7 +29,14 @@ func interagir() -> void:
 	if Dialogue.actif or Transition.occupe:
 		return
 	GameState.ajouter_objet(NOM_OBJET)
+	# On cache l'épée tout de suite, mais on attend la fin du son pour la supprimer.
+	hide()
+	bouton.montrer(false)
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	$Son.play(0.33)
 	Dialogue.dire("", "Tu as pris l'épée Mpanjaka be ny tany. Les mauvais esprits tomberont en un seul coup.")
+	await $Son.finished
 	queue_free()
 
 

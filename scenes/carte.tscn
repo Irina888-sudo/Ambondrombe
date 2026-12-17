@@ -1,12 +1,13 @@
 [gd_scene format=3 uid="uid://1iauu6k7nmb"]
 
 [ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://cro8dxfgfp1qr" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="Script" uid="uid://c7vo24iwywjig" path="res://scripts/decor_anime.gd" id="3"]
 [ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4"]
 [ext_resource type="Script" uid="uid://63w12neb6mqr" path="res://scripts/lieu_carte.gd" id="5"]
 [ext_resource type="Script" uid="uid://dbf17jnglybj1" path="res://scripts/epee.gd" id="6"]
 [ext_resource type="AudioStream" uid="uid://cwtfsrop6t6qx" path="res://assets/sons/fond/carte.wav" id="7_gxdxr"]
+[ext_resource type="AudioStream" uid="uid://bq6hynqrjfo81" path="res://assets/sons/actions/croix.mp3" id="8_eg0vm"]
 
 [sub_resource type="CircleShape2D" id="zone_lieu"]
 radius = 85.0
@@ -67,6 +68,9 @@ shape = SubResource("zone_lieu")
 [node name="Epee" type="Area2D" parent="." unique_id=633859987]
 position = Vector2(1215, 480)
 script = ExtResource("6")
+
+[node name="Son" type="AudioStreamPlayer" parent="Epee" unique_id=391768109]
+stream = ExtResource("8_eg0vm")
 
 [node name="Forme" type="CollisionShape2D" parent="Epee" unique_id=1475866172]
 shape = SubResource("zone_epee")

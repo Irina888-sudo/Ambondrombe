@@ -36,11 +36,18 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 	sprite.speed_scale = 1.6 if velocity != Vector2.ZERO else 1.0
 		# Bruit de pas : il joue tant que le joueur bouge.
+	# Bruit de pas : il joue tant que le joueur bouge.
 	var pas: AudioStreamPlayer = $Pas
-	if velocity != Vector2.ZERO and not pas.playing:
-		pas.play()
-	elif velocity == Vector2.ZERO and pas.playing:
-		pas.stop()
+	if velocity != Vector2.ZERO:
+		if not pas.playing:
+			pas.volume_db = -6.0
+			pas.pitch_scale = randf_range(1.3, 1.5)
+			pas.play(0.65)
+	elif pas.playing:
+		# Le son baisse doucement au lieu de se couper net.
+		pas.volume_db -= 2.0
+		if pas.volume_db <= -40.0:
+			pas.stop()
 
 
 func _unhandled_input(event: InputEvent) -> void:

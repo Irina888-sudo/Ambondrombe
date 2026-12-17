@@ -33,6 +33,13 @@ func _on_sortie(corps: Node2D) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if joueur_dessus and event.is_action_pressed("interagir"):
 		get_viewport().set_input_as_handled()
+		joueur_dessus = false
 		GameState.ajouter_objet(NOM_OBJET)
+		# On cache la croix tout de suite, mais on attend la fin du son pour la supprimer.
+		hide()
+		set_deferred("monitoring", false)
+		$Son.play()
+		print("Son croix : ", $Son.stream, " joue = ", $Son.playing)
 		Dialogue.dire("", "Tu as pris le Mpanjaka be ny tany. Les mauvais esprits tomberont en un seul coup.")
+		await $Son.finished
 		queue_free()
