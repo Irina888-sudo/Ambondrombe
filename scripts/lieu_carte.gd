@@ -21,6 +21,7 @@ extends Interactif
 @export var hauteur_bouton := 155.0
 
 var bouton: BoutonAction
+var son := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 	bouton.position = Vector2(0, -hauteur_bouton)
 	bouton.clique.connect(interagir)
 	add_child(bouton)
+	add_child(son)
 
 
 func est_ouvert() -> bool:
@@ -46,11 +48,20 @@ func interagir() -> void:
 	if Dialogue.actif or Transition.occupe:
 		return
 	if not est_ouvert():
+		# Une lourde pierre bloque le passage.
+		son.stream = preload("res://assets/sons/carte/lieu_verrouille.wav")
+		son.play()
 		Dialogue.dire("", message_bloque)
 		return
 	GameState.minijeu_en_cours = minijeu_nom
 	GameState.lieu_retour = "res://scenes/carte.tscn"
 	GameState.point_arrivee = point_retour
+	# La pierre roule pour ouvrir le passage. On saute le silence du début,
+	# puis on laisse le son jouer un moment avant de changer de scène.
+	son.stream = preload("res://assets/sons/carte/entree_lieu.wav")
+	son.play(0.54)
+	bouton.montrer(false)
+	await get_tree().create_timer(0.8).timeout
 	Transition.aller_vers(destination)
 
 
