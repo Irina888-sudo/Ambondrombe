@@ -2,9 +2,12 @@ extends Control
 
 ## Les textes de l'histoire, affichés un par un.
 var textes := [
-	"Rakoto, un homme betsileo, vient de quitter le monde des vivants.",
-	"Selon la légende, son âme doit rejoindre les montagnes d'Ambondrombe.",
-	"Mais le chemin est long, et des épreuves l'attendent...",
+	"Fantatro ve Ambondrobe ?",
+	"Toerana tsy fahita, tsy fahare",
+	"Tendrombohitra iray, ao Menabe",
+	"Betsaka ny honohono, laza ratsy ao",
+	"Fa rehefa maty, ao ny Ankoatra ao",
+	"Fa Fantatrao ve Ambondrobe ?"
 ]
 
 ## -1 veut dire : on montre encore l'image seule.

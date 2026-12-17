@@ -1,72 +1,75 @@
 {
   "carte_intro": {
-    "nom": "Narrateur",
-    "lignes": [
-      "Ton âme doit rejoindre Ambondrombe. Deux épreuves t'attendent : le zébu et le dahalo géant.",
-      "Déplace-toi avec les flèches ou ZQSD. Près d'un lieu, appuie sur E pour entrer.",
-      "Commence par attraper le zébu."
-    ]
+	"nom": "Era",
+	"lignes": [
+	  "Fa inona itsy alavitra be ?",
+	  "Io ve ilay Ambondrobe ?",
+	  "Maty izany ? Lasa ny aiko ?",
+	  "Tsia, tsy mahazo varina",
+	  "Na mihemotra any arina",
+	  "Ho tonga any no ao an-tsaiko"
+	]
   },
   "marche_arrivee": {
-    "nom": "Narrateur",
-    "lignes": [
-      "Le marché est en pleine effervescence.",
+	"nom": "Narrateur",
+	"lignes": [
+	  "Le marché est en pleine effervescence.",
       "Rado semble avoir besoin d'aide pour trier sa marchandise."
-    ]
+	]
   },
   "marche_rado": {
-    "nom": "Rado",
-    "lignes": [
-      "Bonjour ! Mes paniers sont tous mélangés.",
+	"nom": "Rado",
+	"lignes": [
+	  "Bonjour ! Mes paniers sont tous mélangés.",
       "Va voir la borne « Défi » : trie les fruits mûrs à gauche, les abîmés à droite."
-    ]
+	]
   },
   "marche_rado_apres": {
-    "nom": "Rado",
-    "lignes": [
-      "Merci, tu m'as sauvé la matinée !",
+	"nom": "Rado",
+	"lignes": [
+	  "Merci, tu m'as sauvé la matinée !",
       "Prends cette clé de bois. Elle ouvrira le chemin de la rivière."
-    ],
-    "donne_objet": "Clé de bois"
+	],
+	"donne_objet": "Clé de bois"
   },
   "riviere_arrivee": {
-    "nom": "Narrateur",
-    "lignes": [
+	"nom": "Narrateur",
+	"lignes": [
       "L'eau coule doucement. Soa pêche sur la berge."
-    ]
+	]
   },
   "riviere_soa": {
-    "nom": "Soa",
-    "lignes": [
+	"nom": "Soa",
+	"lignes": [
       "Les poissons ne mordent plus. Peux-tu m'aider à trier mes prises ?"
-    ]
+	]
   },
   "riviere_soa_apres": {
-    "nom": "Soa",
-    "lignes": [
-      "Bravo ! Voici une plume de héron, un porte-bonheur.",
+	"nom": "Soa",
+	"lignes": [
+	  "Bravo ! Voici une plume de héron, un porte-bonheur.",
       "Tojo t'attend en haut de la colline."
-    ],
-    "donne_objet": "Plume de héron"
+	],
+	"donne_objet": "Plume de héron"
   },
   "colline_arrivee": {
-    "nom": "Narrateur",
-    "lignes": [
+	"nom": "Narrateur",
+	"lignes": [
       "Le vent souffle fort au sommet. Tojo regarde l'horizon."
-    ]
+	]
   },
   "colline_tojo": {
-    "nom": "Tojo",
-    "lignes": [
+	"nom": "Tojo",
+	"lignes": [
       "Tu as fait un long chemin. Un dernier défi, et l'histoire est complète."
-    ]
+	]
   },
   "colline_tojo_apres": {
-    "nom": "Tojo",
-    "lignes": [
-      "Tu as réuni tous les indices.",
+	"nom": "Tojo",
+	"lignes": [
+	  "Tu as réuni tous les indices.",
       "Voici la fin de cet exemple. À vous d'écrire la vraie histoire !"
-    ],
-    "pose_drapeau": "fin_jeu"
+	],
+	"pose_drapeau": "fin_jeu"
   }
 }

@@ -1,12 +1,3 @@
-res://scripts/minijeu_monstre.gd
-res://scenes/minicarte.gd
-res://scripts/actor.gd
-res://scripts/dialogue.gd
-res://scripts/game_state.gd
-res://scripts/joueur.gd
-res://scripts/lieu.gd
+res://dialogues/dialogues.json
+res://scenes/prologue.gd
 res://scripts/main.gd
-res://scripts/minijeu.gd
-res://scripts/parallax.gd
-res://scripts/sortie.gd
-res://scripts/transition.gd
