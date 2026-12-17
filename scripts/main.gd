@@ -4,9 +4,11 @@ extends Node2D
 # Palette : violet et magenta (décor), jaune (important), rouge (danger), blanc (interface).
 
 const DIALOGUE_LINES: Array[String] = [
-	"Humain : Hé ! Attends un peu...",
-	"Boeuf : Moooooh !",
-	"Humain : Reviens ici !"
+	"Era : Tena tsy vitako irery
+		   Matahotra aho sy very",
+	"Omby : Mooooon Mooon !",
+	"Era : Henjehana ilay omby dia taingenana
+		   Tsy vita tongotra ity sao vebenana"
 ]
 
 const CAMERA_DIALOGUE_ZOOM := Vector2(3.4, 3.4)
@@ -356,7 +358,7 @@ func _build_lives_ui() -> void:
 	catch_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_texte_blanc(catch_label)
 	catch_label.add_theme_font_size_override("font_size", 30)
-	catch_label.text = "ESPACE : attraper le boeuf !"
+	catch_label.text = "ESPACE : Henjeho ilay omby !"
 	catch_label.visible = false
 	dialogue_layer.add_child(catch_label)
 
@@ -389,7 +391,7 @@ func _show_line(index: int) -> void:
 	dialogue_label.text = full_text
 	dialogue_label.visible_characters = 0
 	hint_label.text = "ESPACE / ENTRÉE : afficher le texte"
-	var human_speaking := full_text.begins_with("Humain")
+	var human_speaking := full_text.begins_with("Era")
 	_focus_camera_on(human if human_speaking else bull)
 	_update_speech_tail(human_speaking)
 
@@ -680,8 +682,8 @@ func _catch_bull() -> void:
 	finish_reached = true
 	chasing = false
 	bull.visible = true
-	_end_game("Bravo ! Tu as attrapé le boeuf !")
-	dialogue_label.text = "Bravo ! Tu as attrapé le boeuf !"
+	_end_game("Azonao ilay omby !")
+	dialogue_label.text = "Arabaina, azonao ilay omby tsy mila very aina"
 	# Enregistre la victoire : ça ouvre le défilé du dahalo.
 	GameState.enregistrer_minijeu("boeuf", true, lives * 100)
 	# Attend 2 secondes, puis retour sur la carte, à côté du zébu.
