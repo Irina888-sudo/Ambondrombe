@@ -437,6 +437,7 @@ func _update_chase(delta: float) -> void:
 	if spike_stun > 0.0:
 		spike_stun -= delta
 		human.set("moving", false)
+		$SonCourse.stop()
 		human.visible = int(spike_stun * 10.0) % 2 == 0
 		if spike_stun <= 0.0:
 			human.visible = true
@@ -458,6 +459,12 @@ func _update_chase(delta: float) -> void:
 	# La tête se tourne : gauche = vers l'arrière, droite = vers l'avant.
 	human.set("facing", facing_direction)
 	human.set("moving", move_direction != 0.0)
+		# Bruit de course : il joue tant que le joueur avance, sauf en l'air.
+	var court := move_direction != 0.0 and human_jump_height <= 0.0
+	if court and not $SonCourse.playing:
+		$SonCourse.play()
+	elif not court and $SonCourse.playing:
+		$SonCourse.stop()
 
 	# Phase 1 : le boeuf s'enfuit vite vers la droite, plus vite que le personnage.
 	var second_bull_x := 470.0 + (FINISH_X - 470.0) * 0.70
@@ -806,6 +813,11 @@ func _end_game(message: String) -> void:
 		catch_label.visible = false
 	chasing = false
 	human.set("moving", false)
+	$SonCourse.stop()
+	if not victoire:
+		# Défaite : la musique de poursuite s'arrête, les corbeaux arrivent.
+		$boeuf.stop()
+		$SonDefaite.play()
 	dialogue_panel.visible = true
 	speech_tail.visible = false
 	speech_tail_outline.visible = false
@@ -864,6 +876,7 @@ func _dessiner_epines() -> void:
 func _toucher_epines() -> void:
 	lives -= 1
 	_refresh_lives_ui()
+	$SonEpines.play()
 	if lives <= 0:
 		_end_game("Tu n'as plus de vie !")
 		return
