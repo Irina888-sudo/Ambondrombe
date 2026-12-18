@@ -34,21 +34,24 @@ stretch_mode = 6
 
 [node name="Message" type="Label" parent="." unique_id=485063879]
 layout_mode = 0
-offset_left = 60.0
-offset_top = 490.0
-offset_right = 640.0
-offset_bottom = 660.0
+offset_left = 90.0
+offset_top = 535.0
+offset_right = 1190.0
+offset_bottom = 640.0
 theme_override_colors/font_color = Color(0.08, 0.02, 0.06, 1)
 theme_override_fonts/font = ExtResource("novaria")
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Consigne" type="Label" parent="." unique_id=1816465378]
 layout_mode = 0
-offset_left = 60.0
+offset_left = 90.0
 offset_top = 655.0
-offset_right = 640.0
-offset_bottom = 700.0
+offset_right = 1190.0
+offset_bottom = 690.0
 theme_override_colors/font_color = Color(0.55, 0.23, 0.45, 1)
 theme_override_fonts/font = ExtResource("novaria")
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 22
 text = "ESPACE : REJOUER"
+horizontal_alignment = 1
