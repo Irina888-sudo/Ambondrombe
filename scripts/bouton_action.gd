@@ -7,6 +7,8 @@ signal clique
 const TAILLE := Vector2(112, 80)
 
 var texte := ""
+## Touches du clavier qui déclenchent aussi le bouton (vide = clic seulement).
+var touches: Array = []
 
 
 func _ready() -> void:
@@ -30,6 +32,10 @@ func montrer(valeur: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or Dialogue.actif:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in touches:
+		get_viewport().set_input_as_handled()
+		clique.emit()
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if Rect2(-TAILLE / 2.0, TAILLE).has_point(get_local_mouse_position()):
