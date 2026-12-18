@@ -6,8 +6,10 @@
 [ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4"]
 [ext_resource type="Script" uid="uid://63w12neb6mqr" path="res://scripts/lieu_carte.gd" id="5"]
 [ext_resource type="Script" uid="uid://dbf17jnglybj1" path="res://scripts/epee.gd" id="6"]
+[ext_resource type="Script" uid="uid://cexguaqgq81k0" path="res://scripts/lampe.gd" id="7_4esn3"]
 [ext_resource type="AudioStream" uid="uid://cwtfsrop6t6qx" path="res://assets/sons/fond/carte.wav" id="7_gxdxr"]
 [ext_resource type="AudioStream" uid="uid://bq6hynqrjfo81" path="res://assets/sons/actions/croix.mp3" id="8_eg0vm"]
+[ext_resource type="Script" uid="uid://2sda5v8wumsp" path="res://scripts/nuit.gd" id="9_v674f"]
 
 [sub_resource type="CircleShape2D" id="zone_lieu"]
 radius = 85.0
@@ -107,6 +109,9 @@ limit_right = 2560
 limit_bottom = 1440
 position_smoothing_enabled = true
 
+[node name="Lampe" type="PointLight2D" parent="Joueur" unique_id=1050221042]
+script = ExtResource("7_4esn3")
+
 [node name="Interface" type="CanvasLayer" parent="." unique_id=2092302821]
 
 [node name="MiniCarte" type="Control" parent="Interface" unique_id=992170330]
@@ -123,3 +128,7 @@ script = ExtResource("4")
 stream = ExtResource("7_gxdxr")
 volume_db = -8.0
 autoplay = true
+
+[node name="Nuit" type="CanvasModulate" parent="." unique_id=1382963609]
+color = Color(0.05882353, 0.039215688, 0.101960786, 1)
+script = ExtResource("9_v674f")
