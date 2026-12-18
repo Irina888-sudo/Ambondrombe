@@ -24,7 +24,7 @@ func _ready() -> void:
 	add_child(sprite)
 	bouton = BoutonAction.new()
 	bouton.texte = libelle
-	bouton.position = Vector2(0, -215)
+	bouton.position = Vector2(0, -190)
 	bouton.clique.connect(interagir)
 	add_child(bouton)
 	# Elle apparaît doucement.
