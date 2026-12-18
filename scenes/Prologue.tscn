@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bslmb4ycknvkb" path="res://assets/prologue/prologue.jpg" id="1_pr83g"]
 [ext_resource type="FontFile" uid="uid://j14nc08edlvc" path="res://font/Golden Room.ttf" id="3_3xld0"]
 [ext_resource type="AudioStream" uid="uid://cge35em5uh2m5" path="res://assets/sons/fond/prologue.mp3" id="3_4n8yr"]
+[ext_resource type="FontFile" uid="uid://dpfjf07c52eut" path="res://font/WaitingfortheSunrise.ttf" id="3_64yeq"]
 
 [node name="Prologue" type="Control" unique_id=1916679946]
 layout_mode = 3
@@ -47,8 +48,8 @@ offset_right = 1030.0
 offset_bottom = -27.0
 grow_vertical = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("3_3xld0")
-theme_override_font_sizes/font_size = 65
+theme_override_fonts/font = ExtResource("3_64yeq")
+theme_override_font_sizes/font_size = 42
 text = "Toy fanaka norafetina fatratra, niasana feno sasatra.
 Dia antsipiriany manontolo, feno finiavana tsisy solo."
 horizontal_alignment = 1
@@ -74,4 +75,4 @@ offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_fonts/font = ExtResource("3_3xld0")
-theme_override_font_sizes/font_size = 70
+theme_override_font_sizes/font_size = 90

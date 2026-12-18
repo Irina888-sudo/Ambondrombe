@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://1iauu6k7nmb"]
 
 [ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
-[ext_resource type="PackedScene" uid="uid://cro8dxfgfp1qr" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="Script" uid="uid://c7vo24iwywjig" path="res://scripts/decor_anime.gd" id="3"]
 [ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4"]
 [ext_resource type="Script" uid="uid://63w12neb6mqr" path="res://scripts/lieu_carte.gd" id="5"]
@@ -19,7 +19,7 @@ radius = 45.0
 y_sort_enabled = true
 script = ExtResource("1")
 nom_lieu = "carte"
-titre = "Sarin-tany"
+titre = "Sarintany"
 couleur_fond = Color(0, 0, 0, 1)
 couleur_texte = Color(1, 1, 1, 1)
 dialogue_arrivee = "carte_intro"

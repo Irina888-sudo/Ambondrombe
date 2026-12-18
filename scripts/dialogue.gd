@@ -135,8 +135,9 @@ func _construire() -> void:
 	boite.add_child(_label_nom)
 
 	_label_texte = Label.new()
-	_label_texte.add_theme_font_size_override("font_size", 26)
+	_label_texte.add_theme_font_size_override("font_size", 40)
 	_label_texte.add_theme_color_override("font_color", Color("2a0c26"))
+	_label_texte.add_theme_font_override("font", preload("res://font/WaitingfortheSunrise.ttf"))
 	_label_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label_texte.custom_minimum_size = Vector2(1060, 70)
 	boite.add_child(_label_texte)
