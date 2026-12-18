@@ -26,6 +26,24 @@ func _ready() -> void:
 	message.text = TEXTES[index_texte]
 	message.modulate.a = 0.0
 	consigne.modulate.a = 0.0
+
+	# 1. Le cameo : l'image du prof en plein écran, et son dialogue en bas.
+	var prof := TextureRect.new()
+	prof.texture = load(IMAGE_PROF)
+	prof.set_anchors_preset(Control.PRESET_FULL_RECT)
+	prof.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	prof.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	add_child(prof)
+	await get_tree().create_timer(0.6).timeout
+	await Dialogue.jouer("cameo_prof")
+
+	# 2. Le prof s'efface, puis l'image finale de l'épilogue apparaît.
+	var fondu := create_tween()
+	fondu.tween_property(prof, "modulate:a", 0.0, 1.0)
+	await fondu.finished
+	prof.queue_free()
+	anime = true
+
 	var tween := create_tween()
 	tween.tween_interval(1.5)
 	tween.tween_property(message, "modulate:a", 1.0, 1.5)
@@ -35,7 +53,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if images.is_empty():
+	if images.is_empty() or not anime:
 		return
 	temps += delta
 	image.texture = images[int(temps * IMAGES_PAR_SECONDE) % images.size()]

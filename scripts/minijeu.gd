@@ -14,12 +14,22 @@ signal fini(reussi: bool, score: int)
 @export var nom_minijeu := "minijeu"
 
 var _termine := false
+var _sortie_en_cours := false
+var _bouton_sortie = null
+
+
+## Bouton « Quitter » en bas à gauche, présent dans tous les minijeux.
+## Clic, Espace, E ou Entrée : retour direct au lieu / à la carte.
+func _enter_tree() -> void:
+	_creer_bouton_sortie.call_deferred()
 
 
 func terminer(reussi: bool, score: int) -> void:
 	if _termine:
 		return
 	_termine = true
+	if _bouton_sortie != null:
+		_bouton_sortie.montrer(false)
 	var nom := GameState.minijeu_en_cours
 	if nom == "":
 		nom = nom_minijeu
@@ -27,6 +37,26 @@ func terminer(reussi: bool, score: int) -> void:
 	fini.emit(reussi, score)
 	_afficher_resultat(reussi, score)
 	await get_tree().create_timer(1.6).timeout
+	retour()
+
+
+func _creer_bouton_sortie() -> void:
+	var couche := CanvasLayer.new()
+	couche.layer = 15
+	add_child(couche)
+	_bouton_sortie = preload("res://scripts/bouton_action.gd").new()
+	_bouton_sortie.texte = "Quitter"
+	_bouton_sortie.touches = [KEY_SPACE, KEY_E, KEY_ENTER, KEY_KP_ENTER]
+	_bouton_sortie.position = Vector2(66, 650)
+	_bouton_sortie.clique.connect(_quitter)
+	couche.add_child(_bouton_sortie)
+	_bouton_sortie.montrer(true)
+
+
+func _quitter() -> void:
+	if _termine or _sortie_en_cours or Transition.occupe:
+		return
+	_sortie_en_cours = true
 	retour()
 
 
