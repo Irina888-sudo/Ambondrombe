@@ -30,6 +30,7 @@ func suivant() -> void:
 	if index < textes.size():
 		fond_noir.visible = true
 		texte.visible = true
+		texte.add_theme_font_override("font", preload("res://font/WaitingfortheSunrise.ttf"))
 		texte.text = textes[index]
 	else:
 		Transition.aller_vers("res://scenes/carte.tscn")
