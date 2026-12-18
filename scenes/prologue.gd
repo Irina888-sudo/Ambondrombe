@@ -14,8 +14,12 @@ var textes := [
 var index := -1
 
 @onready var fond_noir := $FondNoir
-@onready var texte := $Texte
+@onready var texte := $TextePrologue
+@onready var texte_accueil := $TexteAccueil
 
+func _ready() -> void:
+	texte_accueil.visible = true
+	texte.visible = false
 
 func _input(event: InputEvent) -> void:
 	var clic: bool = event is InputEventMouseButton and event.pressed
@@ -28,9 +32,9 @@ func suivant() -> void:
 		return
 	index += 1
 	if index < textes.size():
+		texte_accueil.visible = false
 		fond_noir.visible = true
 		texte.visible = true
-		texte.add_theme_font_override("font", preload("res://font/WaitingfortheSunrise.ttf"))
 		texte.text = textes[index]
 	else:
 		Transition.aller_vers("res://scenes/carte.tscn")
