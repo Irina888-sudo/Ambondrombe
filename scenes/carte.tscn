@@ -1,15 +1,17 @@
 [gd_scene format=3 uid="uid://1iauu6k7nmb"]
 
 [ext_resource type="Script" uid="uid://diee2iq7d7s6v" path="res://scripts/lieu.gd" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://cro8dxfgfp1qr" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="Script" uid="uid://c7vo24iwywjig" path="res://scripts/decor_anime.gd" id="3"]
 [ext_resource type="Script" uid="uid://d4ns73obpbqtl" path="res://scenes/minicarte.gd" id="4"]
 [ext_resource type="Script" uid="uid://63w12neb6mqr" path="res://scripts/lieu_carte.gd" id="5"]
 [ext_resource type="Script" uid="uid://dbf17jnglybj1" path="res://scripts/epee.gd" id="6"]
+[ext_resource type="Script" uid="uid://cexguaqgq81k0" path="res://scripts/lampe.gd" id="7_4esn3"]
 [ext_resource type="AudioStream" uid="uid://cwtfsrop6t6qx" path="res://assets/sons/fond/carte.wav" id="7_gxdxr"]
 [ext_resource type="AudioStream" uid="uid://bq6hynqrjfo81" path="res://assets/sons/actions/croix.mp3" id="8_eg0vm"]
+[ext_resource type="Script" uid="uid://2sda5v8wumsp" path="res://scripts/nuit.gd" id="9_v674f"]
+[ext_resource type="Script" uid="uid://cs627y8nftkh1" path="res://scripts/porte_epilogue.gd" id="porte"]
 
-[ext_resource type="Script" path="res://scripts/porte_epilogue.gd" id="porte"]
 [sub_resource type="CircleShape2D" id="zone_lieu"]
 radius = 85.0
 
@@ -108,6 +110,9 @@ limit_right = 2560
 limit_bottom = 1440
 position_smoothing_enabled = true
 
+[node name="Lampe" type="PointLight2D" parent="Joueur" unique_id=1050221042]
+script = ExtResource("7_4esn3")
+
 [node name="Interface" type="CanvasLayer" parent="." unique_id=2092302821]
 
 [node name="MiniCarte" type="Control" parent="Interface" unique_id=992170330]
@@ -125,10 +130,14 @@ stream = ExtResource("7_gxdxr")
 volume_db = -8.0
 autoplay = true
 
-[node name="PorteEpilogue" type="Area2D" parent="."]
+[node name="PorteEpilogue" type="Area2D" parent="." unique_id=1598301705]
 position = Vector2(1420, 410)
 script = ExtResource("porte")
 libelle = "Entrer dans Ambondrombe"
 
-[node name="Forme" type="CollisionShape2D" parent="PorteEpilogue"]
+[node name="Forme" type="CollisionShape2D" parent="PorteEpilogue" unique_id=171279738]
 shape = SubResource("zone_lieu")
+
+[node name="Nuit" type="CanvasModulate" parent="." unique_id=1382963609]
+color = Color(0.05882353, 0.039215688, 0.101960786, 1)
+script = ExtResource("9_v674f")

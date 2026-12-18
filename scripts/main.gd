@@ -88,6 +88,7 @@ var visible_characters := 0
 var full_text := ""
 var chasing := false
 var game_over := false
+var bouton_sortie = null
 var victoire := false   # vrai après avoir attrapé le boeuf : on ignore les touches
 var human_jump_height := 0.0
 var human_jump_velocity := 0.0
@@ -133,9 +134,30 @@ func _ready() -> void:
 	_build_world()
 	_build_dialogue_ui()
 	_build_lives_ui()
+	_build_bouton_sortie()
 	lives_label.visible = false
 	timer_label.visible = false
 	_show_line(0)
+
+## Bouton « Quitter » en bas à gauche : clic ou touche E, retour direct à la carte.
+## (Espace et Entrée servent déjà au jeu : attaquer, continuer, recommencer.)
+func _build_bouton_sortie() -> void:
+	var couche := CanvasLayer.new()
+	couche.layer = 15
+	add_child(couche)
+	bouton_sortie = preload("res://scripts/bouton_action.gd").new()
+	bouton_sortie.texte = "Quitter"
+	bouton_sortie.touches = [KEY_E]
+	bouton_sortie.position = Vector2(66, 650)
+	bouton_sortie.clique.connect(_quitter)
+	couche.add_child(bouton_sortie)
+	bouton_sortie.montrer(true)
+
+func _quitter() -> void:
+	if victoire or Transition.occupe:
+		return
+	GameState.point_arrivee = "DepuisZebu"
+	Transition.aller_vers("res://scenes/carte.tscn")
 
 func _process(delta: float) -> void:
 	calque_sol.queue_redraw()
@@ -300,7 +322,6 @@ func _build_dialogue_ui() -> void:
 
 	var style := StyleBoxTexture.new()
 	style.texture = load("res://assets/boite_dialogue.png")
-	style.region_rect = Rect2(Vector2.ZERO, style.texture.get_size() * Vector2(1.0, 0.8))
 	style.content_margin_left = 48
 	style.content_margin_right = 48
 	style.content_margin_top = 24
@@ -341,7 +362,7 @@ func _build_lives_ui() -> void:
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_texte_blanc(timer_label)
 	timer_label.add_theme_font_size_override("font_size", 30)
-	timer_label.text = "TEMPS : %d" % int(CHASE_DURATION)
+	timer_label.text = "FOTOANA : %d" % int(CHASE_DURATION)
 	dialogue_layer.add_child(timer_label)
 
 	warning_label = Label.new()
@@ -405,17 +426,8 @@ func _focus_camera_on(speaker: Node2D) -> void:
 	tween.tween_property(camera, "zoom", CAMERA_DIALOGUE_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _update_speech_tail(human_speaking: bool) -> void:
-	var tail_x := 330.0 if human_speaking else 360.0
-	var points := PackedVector2Array([
-		Vector2(tail_x, 0),
-		Vector2(tail_x + 42, 0),
-		Vector2(tail_x + 19, 48)
-	])
-	speech_tail.position = Vector2(250, 182)
-	speech_tail.polygon = points
-	speech_tail_outline.position = speech_tail.position
-	speech_tail_outline.points = PackedVector2Array([points[0], points[1], points[2], points[0]])
-
+	pass
+	
 func _end_dialogue_and_start_chase() -> void:
 	dialogue_panel.visible = false
 	speech_tail.visible = false
