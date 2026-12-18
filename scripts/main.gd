@@ -340,7 +340,7 @@ func _build_lives_ui() -> void:
 	timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_texte_blanc(timer_label)
 	timer_label.add_theme_font_size_override("font_size", 30)
-	timer_label.text = "TEMPS : %d" % int(CHASE_DURATION)
+	timer_label.text = "FOTOANA : %d" % int(CHASE_DURATION)
 	dialogue_layer.add_child(timer_label)
 
 	warning_label = Label.new()
