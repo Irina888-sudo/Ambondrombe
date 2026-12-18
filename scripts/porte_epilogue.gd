@@ -3,11 +3,26 @@ extends Interactif
 
 const SCENE_EPILOGUE := "res://scenes/epilogue.tscn"
 
+const DRAPEAUX_REQUIS := [
+	"minijeu_boeuf_reussi",
+	"minijeu_monstre_riviere_reussi",
+]
+
 var message_actif := false
 var couche_message: CanvasLayer
 
+func _ready() -> void:
+	var ouverte := true
+	for drapeau in DRAPEAUX_REQUIS:
+		if not GameState.a_drapeau(drapeau):
+			ouverte = false
+	visible = ouverte
+	monitoring = ouverte
+	monitorable = ouverte
 
 func interagir() -> void:
+	if not visible:
+		return
 	if message_actif or Dialogue.actif or Transition.occupe:
 		return
 
