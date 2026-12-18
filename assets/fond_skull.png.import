@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1vk6msslbo1b"
-path="res://.godot/imported/fond_skull.jpg-1b710011f8e86adaf9ed9166492fce77.ctex"
+uid="uid://cwgqty250hqj1"
+path="res://.godot/imported/fond_skull.png-693ee0e22e7fdc0b9f80aeefe3eb420d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/fond_skull.jpg"
-dest_files=["res://.godot/imported/fond_skull.jpg-1b710011f8e86adaf9ed9166492fce77.ctex"]
+source_file="res://assets/fond_skull.png"
+dest_files=["res://.godot/imported/fond_skull.png-693ee0e22e7fdc0b9f80aeefe3eb420d.ctex"]
 
 [params]
 

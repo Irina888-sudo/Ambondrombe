@@ -4,7 +4,7 @@ extends Minijeu
 ## - CLIC SOURIS dans le cercle jaune : tu frappes la main. 3 coups = victoire.
 ## - Pas de clic à temps : la main attrape le bœuf = -1 vie. 0 vie = on recommence.
 ##
-## Images (dans assets/) : fond_skull.jpg, skull/, iddle_left/, iddle_right/, perso_zebu/
+## Images (dans assets/) : fond_skull.png, skull/, iddle_left/, iddle_right/, perso_zebu/
 ## Les animations prennent toutes les images du dossier, dans l'ordre.
 
 const COUPS_VICTOIRE := 3
@@ -221,7 +221,7 @@ const ECHELLE_ZEBU := 0.26      # Rakoto sur le zébu ~250 px de haut
 
 func _creer_decor() -> void:
 	var fond := Sprite2D.new()
-	fond.texture = load("res://assets/fond_skull.jpg")
+	fond.texture = load("res://assets/fond_skull.png")
 	fond.centered = false
 	fond.scale = Vector2(1280, 720) / fond.texture.get_size()
 	fond.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
