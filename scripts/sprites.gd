@@ -3,7 +3,7 @@ class_name Sprites
 ## assets/run/run0001.png, run0002.png, etc.
 
 ## Toutes les images du dossier sont prises, dans l'ordre : pour allonger une
-## animation, il suffit d'ajouter l'image suivante (0009, 0010...).
+## ani	mation, il suffit d'ajouter l'image suivante (0009, 0010...).
 static func ajouter(frames: SpriteFrames, anim: String, dossier: String, ips: float, boucle := true) -> void:
 	frames.add_animation(anim)
 	frames.set_animation_speed(anim, ips)

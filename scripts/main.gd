@@ -86,6 +86,7 @@ var visible_characters := 0
 var full_text := ""
 var chasing := false
 var game_over := false
+var bouton_sortie = null
 var victoire := false   # vrai après avoir attrapé le boeuf : on ignore les touches
 var human_jump_height := 0.0
 var human_jump_velocity := 0.0
@@ -131,9 +132,30 @@ func _ready() -> void:
 	_build_world()
 	_build_dialogue_ui()
 	_build_lives_ui()
+	_build_bouton_sortie()
 	lives_label.visible = false
 	timer_label.visible = false
 	_show_line(0)
+
+## Bouton « Quitter » en bas à gauche : clic ou touche E, retour direct à la carte.
+## (Espace et Entrée servent déjà au jeu : attaquer, continuer, recommencer.)
+func _build_bouton_sortie() -> void:
+	var couche := CanvasLayer.new()
+	couche.layer = 15
+	add_child(couche)
+	bouton_sortie = preload("res://scripts/bouton_action.gd").new()
+	bouton_sortie.texte = "Quitter"
+	bouton_sortie.touches = [KEY_E]
+	bouton_sortie.position = Vector2(66, 650)
+	bouton_sortie.clique.connect(_quitter)
+	couche.add_child(bouton_sortie)
+	bouton_sortie.montrer(true)
+
+func _quitter() -> void:
+	if victoire or Transition.occupe:
+		return
+	GameState.point_arrivee = "DepuisZebu"
+	Transition.aller_vers("res://scenes/carte.tscn")
 
 func _process(delta: float) -> void:
 	calque_sol.queue_redraw()
@@ -677,6 +699,8 @@ func _blink_obstacle(obstacle: Node2D, time_left: float, reset := false) -> void
 
 func _catch_bull() -> void:
 	victoire = true
+	if bouton_sortie != null:
+		bouton_sortie.montrer(false)
 	finish_reached = true
 	chasing = false
 	bull.visible = true
