@@ -7,6 +7,8 @@ signal clique
 const TAILLE := Vector2(112, 80)
 
 var texte := ""
+## Affiche la lettre de raccourci au centre du bouton.
+var afficher_touche := true
 ## Touches du clavier qui déclenchent aussi le bouton (vide = clic seulement).
 var touches: Array = []
 
@@ -19,7 +21,8 @@ func _ready() -> void:
 	var sprite := Sprites.creer(frames, TAILLE.x / 800.0, 800.0, Vector2(400, 300))
 	sprite.play("bouton")
 	add_child(sprite)
-	_ajouter_label("E", 40, Vector2(0, 0), Color("2a0c26"), 0)
+	if afficher_touche:
+		_ajouter_label("E", 40, Vector2(0, 0), Color("2a0c26"), 0)
 	_ajouter_label(texte, 28, Vector2(0, -62), Color.WHITE, 10)
 
 

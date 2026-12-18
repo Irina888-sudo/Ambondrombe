@@ -31,6 +31,7 @@ func _ready() -> void:
 	add_child(_label_info)
 	_nouvel_objet()
 	_actif = true
+	call_deferred("restaurer_sauvegarde_si_necessaire")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -84,3 +85,20 @@ func _draw() -> void:
 	if _categorie == 1:
 		draw_circle(CENTRE + Vector2(26, -20), 22, couleur.darkened(0.45))
 	draw_string(police, Vector2(0, 690), "Gauche / droite  (ou Q / D)", HORIZONTAL_ALIGNMENT_CENTER, 1280, 24, Color("222E76"))
+
+
+func capturer_etat() -> Dictionary:
+	return {
+		"numero": _numero,
+		"score": _score,
+		"categorie": _categorie,
+		"actif": _actif
+	}
+
+func restaurer_etat(etat: Dictionary) -> void:
+	_numero = int(etat.get("numero", 0))
+	_score = int(etat.get("score", 0))
+	_categorie = int(etat.get("categorie", 0))
+	_actif = bool(etat.get("actif", true))
+	_label_info.text = "Objet %d / %d     Score : %d" % [min(_numero + 1, TOTAL), TOTAL, _score]
+	queue_redraw()

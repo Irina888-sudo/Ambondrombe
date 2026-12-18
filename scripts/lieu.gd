@@ -25,6 +25,7 @@ extends Node2D
 @export var taille_ecran := Vector2(1280, 720)
 
 var _label_hud: Label
+var _bouton_reprise = null
 
 
 func _ready() -> void:
@@ -33,12 +34,37 @@ func _ready() -> void:
 	if not has_node("Limites"):
 		_creer_murs()
 	_creer_hud()
+	_creer_bouton_reprise_si_carte()
 	_placer_joueur()
 	if has_node("Borne"):
 		get_node("Borne").active.connect(lancer_minijeu)
 	GameState.objet_ajoute.connect(_on_objet_ajoute)
 	_sequence_arrivee()
 
+
+
+func _creer_bouton_reprise_si_carte() -> void:
+	if nom_lieu != "carte":
+		return
+	var couche := CanvasLayer.new()
+	couche.layer = 12
+	add_child(couche)
+	_bouton_reprise = preload("res://scripts/bouton_action.gd").new()
+	_bouton_reprise.texte = "Tohizana ny lalao"
+	_bouton_reprise.afficher_touche = false
+	_bouton_reprise.position = Vector2(250, 650)
+	_bouton_reprise.clique.connect(_reprendre_partie)
+	couche.add_child(_bouton_reprise)
+	_bouton_reprise.montrer(GameState.sauvegarde_disponible())
+
+func _reprendre_partie() -> void:
+	if Transition.occupe or not GameState.charger_sauvegarde():
+		return
+	var destination := GameState.scene_a_restaurer
+	if destination == "" or not ResourceLoader.exists(destination):
+		GameState.supprimer_sauvegarde()
+		return
+	Transition.aller_vers(destination)
 
 func _sequence_arrivee() -> void:
 	# Attend la fin du fondu d'ouverture avant de commencer.

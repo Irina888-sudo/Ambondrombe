@@ -3,6 +3,7 @@ extends Control
 ## de fin. Espace, Entrée ou clic : retour au début du jeu.
 
 const IMAGES_PAR_SECONDE := 8.0
+const IMAGE_PROF := "res://assets/Ralambo.jpg"
 const TEXTES := [
 	"Izao ilay izy vita, izao ilay izy tapitra.\nIzao ilay izy hita, ianao dia tena niharitra",
 	"Izao ianao tonga, izao ianao hifaly.\nTongasoa ety, hiona amin'ny Zanahary"
@@ -12,6 +13,7 @@ var images: Array[Texture2D] = []
 var temps := 0.0
 var peut_rejouer := false
 var index_texte := 0
+var anime := false   # l'animation finale ne démarre qu'après le prof
 
 @onready var image: TextureRect = $Image
 @onready var message: Label = $Message

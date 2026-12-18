@@ -131,7 +131,7 @@ volume_db = -8.0
 autoplay = true
 
 [node name="PorteEpilogue" type="Area2D" parent="." unique_id=1598301705]
-position = Vector2(1420, 410)
+position = Vector2(1420, 465)
 script = ExtResource("porte")
 libelle = "Entrer dans Ambondrombe"
 
