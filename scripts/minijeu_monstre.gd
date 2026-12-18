@@ -214,6 +214,7 @@ func _clignoter(noeud: CanvasItem, couleur: Color) -> void:
 var _echelle_tete := 1.0
 
 # Taille à l'écran (multiplie la taille du dessin d'origine).
+const FOND := "res://assets/fond_skull.png"
 const ECHELLE_TETE := 0.42      # crâne ~375 px de haut
 const ECHELLE_MAIN := 0.40      # main ~260 px de haut
 const ECHELLE_ZEBU := 0.26      # Rakoto sur le zébu ~250 px de haut
@@ -221,7 +222,11 @@ const ECHELLE_ZEBU := 0.26      # Rakoto sur le zébu ~250 px de haut
 
 func _creer_decor() -> void:
 	var fond := Sprite2D.new()
-	fond.texture = load("res://assets/fond_skull.png")
+	fond.texture = load(FOND) if ResourceLoader.exists(FOND) else null
+	if fond.texture == null:
+		# Sans fond, le reste du combat doit quand même marcher.
+		push_error("Fond introuvable : " + FOND + " (fermer Godot et supprimer le dossier .godot)")
+		fond.texture = _fond_secours()
 	fond.centered = false
 	fond.scale = Vector2(1280, 720) / fond.texture.get_size()
 	fond.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -235,6 +240,12 @@ func _creer_decor() -> void:
 	marque.z_index = -4
 	marque.visible = false
 	add_child(marque)
+
+
+func _fond_secours() -> Texture2D:
+	var image := Image.create(16, 9, false, Image.FORMAT_RGB8)
+	image.fill(Color("2a0c26"))
+	return ImageTexture.create_from_image(image)
 
 
 func _creer_monstre() -> void:
