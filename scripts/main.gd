@@ -74,6 +74,8 @@ const HOLES: Array[Vector2] = [
 var human: Node2D
 var bull: Node2D
 var camera: Camera2D
+var _camera_tween: Tween
+var _restauration_camera := false
 var dialogue_panel: PanelContainer
 var dialogue_label: Label
 var hint_label: Label
@@ -138,6 +140,7 @@ func _ready() -> void:
 	lives_label.visible = false
 	timer_label.visible = false
 	_show_line(0)
+	call_deferred("_restaurer_sauvegarde_si_necessaire")
 
 ## Bouton « Quitter » en bas à gauche : clic ou touche E, retour direct à la carte.
 ## (Espace et Entrée servent déjà au jeu : attaquer, continuer, recommencer.)
@@ -146,7 +149,8 @@ func _build_bouton_sortie() -> void:
 	couche.layer = 15
 	add_child(couche)
 	bouton_sortie = preload("res://scripts/bouton_action.gd").new()
-	bouton_sortie.texte = "Quitter"
+	bouton_sortie.texte = "Hiala"
+	bouton_sortie.afficher_touche = false
 	bouton_sortie.touches = [KEY_E]
 	bouton_sortie.position = Vector2(66, 650)
 	bouton_sortie.clique.connect(_quitter)
@@ -154,10 +158,153 @@ func _build_bouton_sortie() -> void:
 	bouton_sortie.montrer(true)
 
 func _quitter() -> void:
-	if victoire or Transition.occupe:
+	if victoire or Transition.occupe or has_node("PopupSauvegarde"):
 		return
-	GameState.point_arrivee = "DepuisZebu"
-	Transition.aller_vers("res://scenes/carte.tscn")
+	var popup := preload("res://scripts/popup_sauvegarde.gd").new()
+	popup.name = "PopupSauvegarde"
+	add_child(popup)
+	popup.choix.connect(_confirmer_quitter)
+
+func _confirmer_quitter(enregistrer: bool) -> void:
+	if Transition.occupe:
+		return
+	if enregistrer:
+		var scene := get_tree().current_scene
+		var chemin := scene.scene_file_path if scene != null else "res://scenes/main.tscn"
+		if not GameState.sauvegarder(chemin, _capturer_etat()):
+			push_error("La sauvegarde n'a pas pu être créée.")
+			return
+	else:
+		GameState.supprimer_sauvegarde()
+	Transition.aller_vers("res://scenes/Prologue.tscn")
+
+func _capturer_etat() -> Dictionary:
+	var obstacles_sauves: Array = []
+	for obstacle in obstacles:
+		if not is_instance_valid(obstacle):
+			continue
+		var sprite: AnimatedSprite2D = obstacle.get_node_or_null("Sprite")
+		var metas := {}
+		for cle in ["mode", "gap", "attack", "back_speed", "timer", "leap_from", "leap_to", "leap_t", "lift", "coups"]:
+			if obstacle.has_meta(cle):
+				metas[cle] = obstacle.get_meta(cle)
+		obstacles_sauves.append({
+			"position": obstacle.position,
+			"scale": obstacle.scale,
+			"modulate": obstacle.modulate,
+			"metas": metas,
+			"animation": str(sprite.animation) if sprite != null else "ghost",
+			"frame": sprite.frame if sprite != null else 0,
+			"speed_scale": sprite.speed_scale if sprite != null else 1.0
+		})
+	return {
+		"line_index": line_index, "typing": typing, "type_timer": type_timer,
+		"visible_characters": visible_characters, "full_text": full_text,
+		"chasing": chasing, "game_over": game_over, "victoire": victoire,
+		"human_position": human.position, "bull_position": bull.position,
+		"human_jump_height": human_jump_height, "human_jump_velocity": human_jump_velocity,
+		"bull_jump_height": bull_jump_height, "bull_jump_velocity": bull_jump_velocity,
+		"human_hole_index": human_hole_index, "bull_hole_index": bull_hole_index,
+		"hint_game_over": hint_game_over, "lives": lives,
+		"obstacle_spawn_timer": obstacle_spawn_timer, "next_obstacle_page": next_obstacle_page,
+		"facing_direction": facing_direction, "attack_timer": attack_timer,
+		"bull_70_triggered": bull_70_triggered, "bull_70_timer": bull_70_timer,
+		"bull_second_run": bull_second_run, "finish_reached": finish_reached,
+		"chase_elapsed": chase_elapsed, "spike_stun": spike_stun,
+		"bull_catchable": bull_catchable,
+		"camera_position": camera.global_position, "camera_zoom": camera.zoom,
+		"dialogue_visible": dialogue_panel.visible,
+		"dialogue_label_text": dialogue_label.text,
+		"hint_label_text": hint_label.text,
+		"obstacles": obstacles_sauves
+	}
+
+func _restaurer_sauvegarde_si_necessaire() -> void:
+	if GameState.etat_scene_a_restaurer.is_empty():
+		return
+	# Empêche le tween du dialogue initial de modifier la caméra restaurée.
+	_restauration_camera = true
+	_arreter_tween_camera()
+	var s: Dictionary = GameState.consommer_etat_scene()
+	line_index = int(s.get("line_index", 0))
+	typing = bool(s.get("typing", false))
+	type_timer = float(s.get("type_timer", 0.0))
+	visible_characters = int(s.get("visible_characters", 0))
+	full_text = str(s.get("full_text", ""))
+	chasing = bool(s.get("chasing", false))
+	game_over = bool(s.get("game_over", false))
+	victoire = bool(s.get("victoire", false))
+	human.position = s.get("human_position", human.position)
+	bull.position = s.get("bull_position", bull.position)
+	human_jump_height = float(s.get("human_jump_height", 0.0))
+	human_jump_velocity = float(s.get("human_jump_velocity", 0.0))
+	bull_jump_height = float(s.get("bull_jump_height", 0.0))
+	bull_jump_velocity = float(s.get("bull_jump_velocity", 0.0))
+	human_hole_index = int(s.get("human_hole_index", 0))
+	bull_hole_index = int(s.get("bull_hole_index", 0))
+	hint_game_over = str(s.get("hint_game_over", ""))
+	lives = int(s.get("lives", START_LIVES))
+	obstacle_spawn_timer = float(s.get("obstacle_spawn_timer", 4.0))
+	next_obstacle_page = int(s.get("next_obstacle_page", 0))
+	facing_direction = float(s.get("facing_direction", 1.0))
+	attack_timer = float(s.get("attack_timer", 0.0))
+	bull_70_triggered = bool(s.get("bull_70_triggered", false))
+	bull_70_timer = float(s.get("bull_70_timer", 0.0))
+	bull_second_run = bool(s.get("bull_second_run", false))
+	finish_reached = bool(s.get("finish_reached", false))
+	chase_elapsed = float(s.get("chase_elapsed", 0.0))
+	spike_stun = float(s.get("spike_stun", 0.0))
+	bull_catchable = bool(s.get("bull_catchable", false))
+	camera.global_position = s.get("camera_position", camera.global_position)
+	camera.zoom = s.get("camera_zoom", camera.zoom)
+	if not chasing and not game_over:
+		_show_line(clampi(line_index, 0, DIALOGUE_LINES.size() - 1))
+		typing = bool(s.get("typing", false))
+		type_timer = float(s.get("type_timer", 0.0))
+		visible_characters = int(s.get("visible_characters", full_text.length()))
+		full_text = str(s.get("full_text", full_text))
+		dialogue_label.text = full_text
+		dialogue_label.visible_characters = visible_characters
+		dialogue_panel.visible = bool(s.get("dialogue_visible", true))
+	else:
+		dialogue_panel.visible = bool(s.get("dialogue_visible", not chasing))
+		speech_tail.visible = false if chasing else speech_tail.visible
+		speech_tail_outline.visible = false if chasing else speech_tail_outline.visible
+		dialogue_label.text = str(s.get("dialogue_label_text", full_text))
+		dialogue_label.visible_characters = -1
+	hint_label.text = str(s.get("hint_label_text", "ESPACE / ENTRÉE : continuer"))
+	lives_label.visible = chasing
+	timer_label.visible = chasing
+	_refresh_lives_ui()
+	timer_label.text = "TEMPS : %d" % max(0, int(CHASE_DURATION - chase_elapsed))
+	human.set("visual_jump_height", human_jump_height)
+	bull.set("visual_jump_height", bull_jump_height)
+	human.set("facing", facing_direction)
+	human.set("moving", false)
+	for obstacle in obstacles:
+		if is_instance_valid(obstacle):
+			obstacle.queue_free()
+	obstacles.clear()
+	for data in s.get("obstacles", []):
+		_spawn_obstacle(data.get("position", Vector2.ZERO).x)
+		var obstacle: Node2D = obstacles.back()
+		obstacle.position = data.get("position", obstacle.position)
+		obstacle.scale = data.get("scale", Vector2.ONE)
+		obstacle.modulate = data.get("modulate", Color.WHITE)
+		for cle in data.get("metas", {}):
+			obstacle.set_meta(cle, data.metas[cle])
+		var sprite: AnimatedSprite2D = obstacle.get_node("Sprite")
+		var anim := str(data.get("animation", "ghost"))
+		if sprite.sprite_frames.has_animation(anim):
+			sprite.play(anim)
+		sprite.frame = int(data.get("frame", 0))
+		sprite.speed_scale = float(data.get("speed_scale", 1.0))
+	# Réapplique la caméra après toute reconstruction de l’interface/dialogue.
+	camera.global_position = s.get("camera_position", camera.global_position)
+	camera.zoom = s.get("camera_zoom", camera.zoom)
+	_restauration_camera = false
+	$SonEspritApparition.stop()
+	$SonCourse.stop()
 
 func _process(delta: float) -> void:
 	calque_sol.queue_redraw()
@@ -419,11 +566,19 @@ func _show_line(index: int) -> void:
 		# C'est le bœuf qui parle : il meugle.
 		$MeuhDialogue.play()
 
+func _arreter_tween_camera() -> void:
+	if _camera_tween != null and _camera_tween.is_running():
+		_camera_tween.kill()
+	_camera_tween = null
+
 func _focus_camera_on(speaker: Node2D) -> void:
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(camera, "global_position", speaker.global_position + Vector2(0, -92), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(camera, "zoom", CAMERA_DIALOGUE_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if _restauration_camera:
+		return
+	_arreter_tween_camera()
+	_camera_tween = create_tween()
+	_camera_tween.set_parallel(true)
+	_camera_tween.tween_property(camera, "global_position", speaker.global_position + Vector2(0, -92), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_camera_tween.tween_property(camera, "zoom", CAMERA_DIALOGUE_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _update_speech_tail(human_speaking: bool) -> void:
 	pass
@@ -443,9 +598,10 @@ func _end_dialogue_and_start_chase() -> void:
 	bull_second_run = false
 	lives_label.visible = true
 	_refresh_lives_ui()
-	var tween := create_tween()
-	tween.tween_property(camera, "zoom", CAMERA_NORMAL_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(camera, "global_position", human.global_position + Vector2(300, -95), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_arreter_tween_camera()
+	_camera_tween = create_tween()
+	_camera_tween.tween_property(camera, "zoom", CAMERA_NORMAL_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_camera_tween.parallel().tween_property(camera, "global_position", human.global_position + Vector2(300, -95), ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _update_chase(delta: float) -> void:
 	# Pause après les épines : le joueur clignote, tout est figé.

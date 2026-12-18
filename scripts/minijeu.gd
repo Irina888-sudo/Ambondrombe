@@ -16,6 +16,7 @@ signal fini(reussi: bool, score: int)
 var _termine := false
 var _sortie_en_cours := false
 var _bouton_sortie = null
+var _popup_sauvegarde: CanvasLayer
 
 
 ## Bouton « Quitter » en bas à gauche, présent dans tous les minijeux.
@@ -45,7 +46,8 @@ func _creer_bouton_sortie() -> void:
 	couche.layer = 15
 	add_child(couche)
 	_bouton_sortie = preload("res://scripts/bouton_action.gd").new()
-	_bouton_sortie.texte = "Quitter"
+	_bouton_sortie.texte = "Hiala"
+	_bouton_sortie.afficher_touche = false
 	_bouton_sortie.touches = [KEY_SPACE, KEY_E, KEY_ENTER, KEY_KP_ENTER]
 	_bouton_sortie.position = Vector2(66, 650)
 	_bouton_sortie.clique.connect(_quitter)
@@ -54,10 +56,39 @@ func _creer_bouton_sortie() -> void:
 
 
 func _quitter() -> void:
-	if _termine or _sortie_en_cours or Transition.occupe:
+	if _termine or _sortie_en_cours or Transition.occupe or is_instance_valid(_popup_sauvegarde):
+		return
+	_popup_sauvegarde = preload("res://scripts/popup_sauvegarde.gd").new()
+	add_child(_popup_sauvegarde)
+	_popup_sauvegarde.choix.connect(_confirmer_quitter)
+
+func _confirmer_quitter(enregistrer: bool) -> void:
+	if _sortie_en_cours or Transition.occupe:
 		return
 	_sortie_en_cours = true
-	retour()
+	if enregistrer:
+		var scene := get_tree().current_scene
+		var chemin := scene.scene_file_path if scene != null else scene_file_path
+		if not GameState.sauvegarder(chemin, capturer_etat()):
+			_sortie_en_cours = false
+			push_error("La sauvegarde n'a pas pu être créée.")
+			return
+	else:
+		# Tsia signifie abandonner la partie et effacer aussi l'ancienne sauvegarde.
+		GameState.supprimer_sauvegarde()
+	Transition.aller_vers("res://scenes/Prologue.tscn")
+
+## À redéfinir dans chaque mini-jeu pour mémoriser son état précis.
+func capturer_etat() -> Dictionary:
+	return {}
+
+## À redéfinir dans chaque mini-jeu pour restaurer son état après son _ready().
+func restaurer_etat(_etat: Dictionary) -> void:
+	pass
+
+func restaurer_sauvegarde_si_necessaire() -> void:
+	if not GameState.etat_scene_a_restaurer.is_empty():
+		restaurer_etat(GameState.consommer_etat_scene())
 
 
 func retour() -> void:
