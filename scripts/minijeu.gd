@@ -82,9 +82,9 @@ func _afficher_resultat(reussi: bool, score: int) -> void:
 
 	var texte := Label.new()
 	if reussi:
-		texte.text = "Défi réussi !"
+		texte.text = "Vita ny sedra !"
 	else:
-		texte.text = "Défi raté…"
+		texte.text = "Aza kivy…"
 	texte.text += "\nScore : " + str(score)
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER

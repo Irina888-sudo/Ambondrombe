@@ -5,10 +5,10 @@ extends Node2D
 
 const DIALOGUE_LINES: Array[String] = [
 	"Era : Tena tsy vitako irery
-		   Matahotra aho sy very",
+			Matahotra aho sy very",
 	"Omby : Mooooon Mooon !",
 	"Era : Henjehana ilay omby dia taingenana
-		   Tsy vita tongotra ity sao vebenana"
+		    Tsy vita tongotra ity sao vebenana"
 ]
 
 const CAMERA_DIALOGUE_ZOOM := Vector2(3.4, 3.4)
@@ -170,7 +170,7 @@ func _process(delta: float) -> void:
 			dialogue_label.visible_characters = visible_characters
 			if visible_characters >= full_text.length():
 				typing = false
-				hint_label.text = "ESPACE / ENTRÉE : continuer"
+				hint_label.text = "ESPACE / ENTRÉE : hanohy"
 
 	if chasing and not game_over:
 		_update_chase(delta)
@@ -333,8 +333,9 @@ func _build_dialogue_ui() -> void:
 	dialogue_panel.add_child(column)
 
 	dialogue_label = Label.new()
+	dialogue_label.add_theme_font_override("font", preload("res://font/WaitingfortheSunrise.ttf"))
 	dialogue_label.add_theme_color_override("font_color", COULEUR_TEXTE)
-	dialogue_label.add_theme_font_size_override("font_size", 25)
+	dialogue_label.add_theme_font_size_override("font_size", 35)
 	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(dialogue_label)
 
@@ -369,7 +370,9 @@ func _build_lives_ui() -> void:
 	warning_label.position = Vector2(28, 80)
 	_texte_blanc(warning_label)
 	warning_label.add_theme_font_size_override("font_size", 24)
-	warning_label.text = "ESPRIT DERRIÈRE !  Touche GAUCHE puis ESPACE"
+	warning_label.text = "Miverina ny fanahy ratsy ! 
+						  Mila mailo hamono izy atsy ho atsy !
+						"
 	warning_label.visible = false
 	dialogue_layer.add_child(warning_label)
 
@@ -411,7 +414,7 @@ func _show_line(index: int) -> void:
 	typing = true
 	dialogue_label.text = full_text
 	dialogue_label.visible_characters = 0
-	hint_label.text = "ESPACE / ENTRÉE : afficher le texte"
+	hint_label.text = "ESPACE / ENTRÉE : aseho ny soratra"
 	var human_speaking := full_text.begins_with("Era")
 	_focus_camera_on(human if human_speaking else bull)
 	_update_speech_tail(human_speaking)
@@ -435,7 +438,7 @@ func _end_dialogue_and_start_chase() -> void:
 	chasing = true
 	chase_elapsed = 0.0
 	timer_label.visible = true
-	timer_label.text = "TEMPS : %d" % int(CHASE_DURATION)
+	timer_label.text = "FOTOANA : %d" % int(CHASE_DURATION)
 	bull.position = Vector2(790.0, _ground_y_at(790.0))
 	bull.visible = true
 	bull_70_triggered = false
@@ -521,7 +524,7 @@ func _update_chase(delta: float) -> void:
 
 	# Le minuteur dure 2 minutes.
 	var remaining_seconds := maxi(0, int(ceil(CHASE_DURATION - chase_elapsed)))
-	timer_label.text = "TEMPS : %02d" % remaining_seconds
+	timer_label.text = "FOTOANA : %02d" % remaining_seconds
 
 	human.position.y = _ground_y_at(human.position.x) - human_jump_height
 	human.set("visual_jump_height", human_jump_height)
@@ -531,7 +534,7 @@ func _update_chase(delta: float) -> void:
 		return
 
 	if chase_elapsed >= CHASE_DURATION:
-		_end_game("Temps écoulé ! Réessaie.")
+		_end_game("Lany ny fotoana!")
 
 
 func _reset_after_fall() -> void:
@@ -665,7 +668,7 @@ func _update_obstacles(delta: float) -> void:
 			obstacles.erase(obstacle)
 			obstacle.queue_free()
 			if lives <= 0:
-				_end_game("Tu n'as plus de vie !")
+				_end_game("Lany ny ainao !")
 				return
 			continue
 
@@ -708,7 +711,7 @@ func _catch_bull() -> void:
 	chasing = false
 	bull.visible = true
 	_end_game("Azonao ilay omby !")
-	dialogue_label.text = "Arabaina, azonao ilay omby tsy mila very aina"
+	dialogue_label.text = "Arabaina, mandehana aza maka aina"
 	# Enregistre la victoire : ça ouvre le défilé du dahalo.
 	GameState.enregistrer_minijeu("boeuf", true, lives * 100)
 	# Attend 2 secondes, puis retour sur la carte, à côté du zébu.
@@ -742,7 +745,7 @@ func _move_obstacle_out_of_hole(x: float) -> float:
 
 func _spawn_obstacle(spawn_x: float) -> void:
 	var esprit := Node2D.new()
-	esprit.name = "Esprit"
+	esprit.name = "Fanahy ratsy"
 	esprit.position = Vector2(spawn_x, _ground_y_at(spawn_x) - 25.0)
 	add_child(esprit)
 
@@ -838,7 +841,7 @@ func _end_game(message: String) -> void:
 	dialogue_panel.visible = true
 	speech_tail.visible = false
 	speech_tail_outline.visible = false
-	dialogue_label.text = message + "\nAppuie sur ESPACE pour recommencer."
+	dialogue_label.text = message + "\nTsindrio \"ESPACE\" mba hamerenana."
 	dialogue_label.visible_characters = -1
 	hint_label.text = ""
 
@@ -895,7 +898,7 @@ func _toucher_epines() -> void:
 	_refresh_lives_ui()
 	$SonEpines.play()
 	if lives <= 0:
-		_end_game("Tu n'as plus de vie !")
+		_end_game("Lany ny ainao !")
 		return
 	# On recule juste avant les épines pour ne pas reperdre une vie.
 	for gap in HOLES:
