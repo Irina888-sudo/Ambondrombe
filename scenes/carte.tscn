@@ -131,21 +131,6 @@ mouse_filter = 2
 script = ExtResource("4")
 
 [node name="MusiqueFond" type="AudioStreamPlayer" parent="." unique_id=508972577]
-[node name="PorteEpilogue" type="Area2D" parent="."]
-position = Vector2(1280, 330)
-z_index = 5
-script = ExtResource("8")
-libelle = "Entrer dans Ambondrombe"
-
-[node name="Sprite" type="Sprite2D" parent="PorteEpilogue"]
-position = Vector2(0, -110)
-texture = ExtResource("9")
-scale = Vector2(0.23, 0.23)
-
-[node name="Forme" type="CollisionShape2D" parent="PorteEpilogue"]
-shape = SubResource("zone_porte")
-
-
 stream = ExtResource("7_gxdxr")
 volume_db = -8.0
 autoplay = true
