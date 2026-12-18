@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://4f05du2450y6"]
 
 [ext_resource type="Script" uid="uid://qaty2g8mwc8x" path="res://scripts/epilogue.gd" id="1"]
+[ext_resource type="FontFile" uid="uid://b6ggtbfd7do7f" path="res://font/NOVARIA.ttf" id="novaria"]
 
 [node name="Epilogue" type="Control" unique_id=1271060055]
 layout_mode = 3
@@ -38,8 +39,8 @@ offset_top = 490.0
 offset_right = 640.0
 offset_bottom = 660.0
 theme_override_colors/font_color = Color(0.08, 0.02, 0.06, 1)
-theme_override_fonts/font = ExtResource("2_kmtq4")
-theme_override_font_sizes/font_size = 55
+theme_override_fonts/font = ExtResource("novaria")
+theme_override_font_sizes/font_size = 44
 
 [node name="Consigne" type="Label" parent="." unique_id=1816465378]
 layout_mode = 0
@@ -48,5 +49,6 @@ offset_top = 655.0
 offset_right = 640.0
 offset_bottom = 700.0
 theme_override_colors/font_color = Color(0.55, 0.23, 0.45, 1)
+theme_override_fonts/font = ExtResource("novaria")
 theme_override_font_sizes/font_size = 20
 text = "ESPACE : REJOUER"
