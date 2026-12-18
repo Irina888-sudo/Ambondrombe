@@ -1,10 +1,9 @@
 {
 "cameo_prof": {
-	"nom": "Le professeur",
+	"nom": "Mr Ralambo",
 	"lignes": [
-	  "Tiens… je te reconnais, toi.",
-	  "Tu as traversé toutes les épreuves pour arriver jusqu'ici.",
-	  "Va, Ambondrombe t'attend."
+	  "Nandroso ianao tsy nanaiky lavo",
+	  "Manidina mirosoa miandry ao ny Avo"
 	]
   },
 "carte_nuit": {
@@ -25,5 +24,5 @@
 	  "Na mihemotra any arina",
 	  "Ho tonga any no ao an-tsaiko"
 	]
-  },
+  }
 }
