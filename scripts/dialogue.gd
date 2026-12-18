@@ -110,8 +110,6 @@ func _construire() -> void:
 	_panneau = PanelContainer.new()
 	var style := StyleBoxTexture.new()
 	style.texture = load("res://assets/boite_dialogue.png")
-	# On garde la partie bien blanche du dessin : le texte reste lisible.
-	style.region_rect = Rect2(Vector2.ZERO, style.texture.get_size() * Vector2(1.0, 0.8))
 	style.content_margin_top = 26
 	style.content_margin_bottom = 34
 	style.content_margin_left = 64
