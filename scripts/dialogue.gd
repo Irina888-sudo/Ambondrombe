@@ -142,7 +142,7 @@ func _construire() -> void:
 	boite.add_child(_label_texte)
 
 	var aide := Label.new()
-	aide.text = "Appuyez sur E, Espace ou Entrée"
+	aide.text = "Tsindrio E, \"Espace\" na \"Entrée\""
 	aide.add_theme_font_size_override("font_size", 16)
 	aide.add_theme_color_override("font_color", Color("8a3a74"))
 	aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

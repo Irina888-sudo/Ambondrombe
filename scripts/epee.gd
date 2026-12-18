@@ -19,7 +19,7 @@ func _ready() -> void:
 	sprite.play("epee")
 	add_child(sprite)
 	bouton = BoutonAction.new()
-	bouton.texte = "Prendre le " + NOM_OBJET
+	bouton.texte = "Alaio ilay " + NOM_OBJET
 	bouton.position = Vector2(0, -180)
 	bouton.clique.connect(interagir)
 	add_child(bouton)
@@ -35,7 +35,7 @@ func interagir() -> void:
 	set_deferred("monitoring", false)
 	set_deferred("monitorable", false)
 	$Son.play(0.33)
-	Dialogue.dire("", "Tu as pris l'épée Mpanjaka be ny tany. Les mauvais esprits tomberont en un seul coup.")
+	Dialogue.dire("", "Azonao ilay Mpanjaka be an'ny tany; maty ny fanahy ratsy vao mikasika aminy")
 	await $Son.finished
 	queue_free()
 
