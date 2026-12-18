@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bw8dj725hxu6q"]
 
-[ext_resource type="Script" path="res://scripts/epilogue.gd" id="1"]
+[ext_resource type="Script" uid="uid://qaty2g8mwc8x" path="res://scripts/epilogue.gd" id="1"]
 
-[node name="Epilogue" type="Control"]
+[node name="Epilogue" type="Control" unique_id=2067922581]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,24 +11,27 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Fond" type="ColorRect" parent="."]
+[node name="Fond" type="ColorRect" parent="." unique_id=954410277]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
-[node name="Image" type="TextureRect" parent="."]
+[node name="Image" type="TextureRect" parent="." unique_id=1743898781]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Message" type="Label" parent="."]
+[node name="Message" type="Label" parent="." unique_id=421307418]
 layout_mode = 0
 offset_left = 60.0
 offset_top = 470.0
@@ -37,7 +40,7 @@ offset_bottom = 640.0
 theme_override_colors/font_color = Color(0.08, 0.02, 0.06, 1)
 theme_override_font_sizes/font_size = 40
 
-[node name="Consigne" type="Label" parent="."]
+[node name="Consigne" type="Label" parent="." unique_id=859918554]
 layout_mode = 0
 offset_left = 60.0
 offset_top = 655.0
