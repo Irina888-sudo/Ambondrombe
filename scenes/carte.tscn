@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" uid="uid://cwtfsrop6t6qx" path="res://assets/sons/fond/carte.wav" id="7_gxdxr"]
 [ext_resource type="AudioStream" uid="uid://bq6hynqrjfo81" path="res://assets/sons/actions/croix.mp3" id="8_eg0vm"]
 
+[ext_resource type="Script" path="res://scripts/porte_epilogue.gd" id="porte"]
 [sub_resource type="CircleShape2D" id="zone_lieu"]
 radius = 85.0
 
@@ -123,3 +124,11 @@ script = ExtResource("4")
 stream = ExtResource("7_gxdxr")
 volume_db = -8.0
 autoplay = true
+
+[node name="PorteEpilogue" type="Area2D" parent="."]
+position = Vector2(1420, 410)
+script = ExtResource("porte")
+libelle = "Entrer dans Ambondrombe"
+
+[node name="Forme" type="CollisionShape2D" parent="PorteEpilogue"]
+shape = SubResource("zone_lieu")
