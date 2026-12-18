@@ -4,14 +4,14 @@ extends Minijeu
 ## - CLIC SOURIS dans le cercle jaune : tu frappes la main. 3 coups = victoire.
 ## - Pas de clic à temps : la main attrape le bœuf = -1 vie. 0 vie = on recommence.
 ##
-## Images (dans assets/minijeu_monstre/) : head.png, main-gauche.png, main-droite.png
-## Si une image manque, un rectangle de couleur la remplace.
+## Images (dans assets/) : fond_skull.jpg, skull/, iddle_left/, iddle_right/, perso_zebu/
+## Les animations prennent toutes les images du dossier, dans l'ordre.
 
 const COUPS_VICTOIRE := 3
 const VIES_DEPART := 3
-const RAYON_MARQUE := 100.0    # taille de la marque rouge au sol
-const SOL_Y := 610.0           # hauteur du bœuf
-const CIBLE_Y := 570.0         # hauteur où la main atterrit
+const RAYON_MARQUE := 120.0    # taille de la marque rouge au sol
+const SOL_Y := 655.0           # pieds du zébu
+const CIBLE_Y := 500.0         # hauteur où la main atterrit (sur Rakoto)
 const RAYON_CLIC := 110.0      # taille du cercle jaune : clique dedans pour frapper
 
 # Durée de visée et d'étirement : de plus en plus rapide après chaque coup.
@@ -30,11 +30,9 @@ var cote := 0                  # 0 = main gauche, 1 = main droite
 var termine_partie := false
 
 var boeuf: Node2D
-var head: Sprite2D
-var mains: Array[Sprite2D] = []
-var bras: Array[Line2D] = []
-var repos: Array[Vector2] = [Vector2(280, 340), Vector2(1000, 340)]
-var epaules: Array[Vector2] = [Vector2(500, 300), Vector2(780, 300)]
+var head: AnimatedSprite2D
+var mains: Array[AnimatedSprite2D] = []
+var repos: Array[Vector2] = [Vector2(250, 330), Vector2(1030, 330)]
 var depart := Vector2.ZERO
 var cible := Vector2.ZERO
 var marque: Polygon2D
@@ -45,10 +43,12 @@ var message: Label
 
 
 func _ready() -> void:
-	# Ce mini-jeu est lancé directement depuis la carte (Dahalo Géant).
-	GameState.minijeu_en_cours = "monstre_riviere"
-	GameState.lieu_retour = "res://scenes/carte.tscn"
-	GameState.point_arrivee = "DepuisRiviere"
+	# Lancé depuis la carte, le lieu « Dahalo géant » a déjà tout réglé.
+	# Lancé seul (F6, pour tester), on revient quand même sur la carte.
+	if GameState.lieu_retour == "":
+		GameState.minijeu_en_cours = "dahalo"
+		GameState.lieu_retour = "res://scenes/carte.tscn"
+		GameState.point_arrivee = "DepuisDahalo"
 	RenderingServer.set_default_clear_color(Color("171326"))
 	_creer_decor()
 	_creer_monstre()
@@ -62,7 +62,7 @@ func _process(delta: float) -> void:
 		return
 	match etat:
 		Etat.REPOS:
-			head.scale = Vector2.ONE * _echelle_tete * (1.0 + 0.025 * sin(Time.get_ticks_msec() / 260.0))
+			head.scale = Vector2.ONE * _echelle_tete * (1.0 + 0.02 * sin(Time.get_ticks_msec() / 260.0))
 			attente -= delta
 			if attente <= 0.0:
 				_commencer_attaque()
@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 			_etat_etire(delta)
 		Etat.RETRAIT:
 			_etat_retrait(delta)
-	_maj_bras()
+	_maj_visuels()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -95,6 +95,7 @@ func _commencer_attaque() -> void:
 	cote = 1 - cote    # une main après l'autre
 	etat = Etat.VISE
 	t_etat = 0.0
+	head.play("colere")
 	message.text = "ATTENTION ! LA MAIN VISE…"
 	_couleur_message(Color("ff7777"))
 
@@ -108,7 +109,7 @@ func _etat_vise(delta: float) -> void:
 		# La main part vers le bœuf (au centre). Il faut cliquer dessus !
 		cible = Vector2(boeuf.position.x, CIBLE_Y)
 		depart = main.position
-		marque.position = Vector2(cible.x, SOL_Y + 55.0)
+		marque.position = Vector2(cible.x, SOL_Y)
 		marque.visible = true
 		etat = Etat.ETIRE
 		$SonElan.play()
@@ -137,6 +138,7 @@ func _etat_retrait(delta: float) -> void:
 	mains[cote].position = depart.lerp(repos[cote], p)
 	if p >= 1.0:
 		etat = Etat.REPOS
+		head.play("repos")
 		attente = randf_range(0.7, 1.3)
 
 
@@ -196,11 +198,9 @@ func _echouer() -> void:
 	get_tree().reload_current_scene()
 
 
-func _main_touchee(main: Sprite2D, point: Vector2) -> bool:
-	var taille := main.texture.get_size() * main.scale
-	var zone := Rect2(main.position - taille / 2.0, taille).grow(30.0)
-	# Rectangle de l'image OU cercle jaune : les deux comptent.
-	return zone.has_point(point) or main.position.distance_to(point) < RAYON_CLIC
+func _main_touchee(main: AnimatedSprite2D, point: Vector2) -> bool:
+	# Le cercle jaune, un peu agrandi pour rester facile à cliquer.
+	return main.position.distance_to(point) < RAYON_CLIC + 30.0
 
 
 func _clignoter(noeud: CanvasItem, couleur: Color) -> void:
@@ -213,26 +213,20 @@ func _clignoter(noeud: CanvasItem, couleur: Color) -> void:
 
 var _echelle_tete := 1.0
 
+# Taille à l'écran (multiplie la taille du dessin d'origine).
+const ECHELLE_TETE := 0.42      # crâne ~375 px de haut
+const ECHELLE_MAIN := 0.40      # main ~260 px de haut
+const ECHELLE_ZEBU := 0.26      # Rakoto sur le zébu ~250 px de haut
+
 
 func _creer_decor() -> void:
-	var fond := ColorRect.new()
-	fond.color = Color("24203b")
-	fond.size = Vector2(1280, 720)
+	var fond := Sprite2D.new()
+	fond.texture = load("res://assets/fond_skull.jpg")
+	fond.centered = false
+	fond.scale = Vector2(1280, 720) / fond.texture.get_size()
+	fond.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	fond.z_index = -10
-	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE   # sinon le fond mange le clic !
 	add_child(fond)
-	var lumiere := Polygon2D.new()
-	lumiere.color = Color("51416f")
-	lumiere.polygon = PackedVector2Array([Vector2(350, 0), Vector2(930, 0), Vector2(1080, 720), Vector2(200, 720)])
-	lumiere.z_index = -9
-	add_child(lumiere)
-	var sol := ColorRect.new()
-	sol.color = Color("120f20")
-	sol.position = Vector2(0, SOL_Y + 55.0)
-	sol.size = Vector2(1280, 720.0 - SOL_Y - 55.0)
-	sol.z_index = -5
-	sol.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(sol)
 	# Marque rouge au sol : là où la main va tomber.
 	marque = Polygon2D.new()
 	marque.color = Color(1, 0.25, 0.25, 0.55)
@@ -244,18 +238,29 @@ func _creer_decor() -> void:
 
 
 func _creer_monstre() -> void:
-	head = _sprite("head.png", Vector2(640, 230), 380.0, Color("6b3fa0"), 2)
+	# Crâne : images 1 à 7 au repos, 7 à 9 quand une main attaque.
+	var frames := Sprites.nouvelles_frames()
+	_ajouter_images(frames, "repos", "skull", 1, 7, 7.0, true)
+	_ajouter_images(frames, "colere", "skull", 7, 9, 8.0, false)
+	head = Sprites.creer(frames, ECHELLE_TETE, 1024.0, Vector2(512, 512))
+	head.position = Vector2(640, 215)
+	head.z_index = 2
+	head.play("repos")
+	add_child(head)
 	_echelle_tete = head.scale.x
+	# Mains volantes, sans bras : une animation par côté.
+	var dossiers := ["iddle_left", "iddle_right"]
 	for i in 2:
-		var ligne := Line2D.new()
-		ligne.width = 46.0
-		ligne.default_color = Color("3a2a5c")
-		ligne.z_index = 1
-		add_child(ligne)
-		bras.append(ligne)
-	var noms := ["main-gauche.png", "main-droite.png"]
-	for i in 2:
-		mains.append(_sprite(noms[i], repos[i], 230.0, Color("8a5cc7"), 3))
+		var frames_main := Sprites.nouvelles_frames()
+		Sprites.ajouter(frames_main, "vol", dossiers[i], 9.0)
+		var main := Sprites.creer(frames_main, ECHELLE_MAIN, 800.0, Vector2(400, 400))
+		main.position = repos[i]
+		main.z_index = 3
+		main.play("vol")
+		# Les deux mains ne battent pas en même temps.
+		main.frame = i * 4
+		add_child(main)
+		mains.append(main)
 	# Cercle jaune : montre où cliquer sur la main.
 	anneau = Line2D.new()
 	anneau.width = 7.0
@@ -266,31 +271,23 @@ func _creer_monstre() -> void:
 	anneau.z_index = 6
 	anneau.visible = false
 	add_child(anneau)
-	_maj_bras()
+	_maj_visuels()
 
 
-## Crée un sprite à partir d'un PNG, mis à la bonne hauteur (hauteur_voulue).
-## Si le PNG n'existe pas, un rectangle de couleur le remplace.
-func _sprite(nom: String, pos: Vector2, hauteur_voulue: float, couleur: Color, z: int) -> Sprite2D:
-	var sprite := Sprite2D.new()
-	sprite.position = pos
-	sprite.z_index = z
-	var chemin := "res://assets/minijeu_monstre/" + nom
-	if ResourceLoader.exists(chemin):
-		sprite.texture = load(chemin)
-	else:
-		var image := Image.create_empty(200, 200, false, Image.FORMAT_RGBA8)
-		image.fill(couleur)
-		sprite.texture = ImageTexture.create_from_image(image)
-	var facteur := hauteur_voulue / float(sprite.texture.get_height())
-	sprite.scale = Vector2(facteur, facteur)
-	add_child(sprite)
-	return sprite
+## Ajoute les images premiere à derniere d'un dossier (ex. skull0007.png).
+func _ajouter_images(frames: SpriteFrames, anim: String, dossier: String, premiere: int, derniere: int, ips: float, boucle: bool) -> void:
+	frames.add_animation(anim)
+	frames.set_animation_speed(anim, ips)
+	frames.set_animation_loop(anim, boucle)
+	for i in range(premiere, derniere + 1):
+		frames.add_frame(anim, load("res://assets/%s/%s%04d.png" % [dossier, dossier, i]))
 
 
-func _maj_bras() -> void:
+func _maj_visuels() -> void:
+	# La main qui attaque bat plus vite des doigts.
 	for i in 2:
-		bras[i].points = PackedVector2Array([epaules[i], mains[i].position])
+		var attaque := i == cote and (etat == Etat.VISE or etat == Etat.ETIRE)
+		mains[i].speed_scale = 2.2 if attaque else 1.0
 	# Le cercle jaune suit la main qui attaque.
 	anneau.visible = (etat == Etat.VISE or etat == Etat.ETIRE) and not termine_partie
 	anneau.position = mains[cote].position
@@ -302,19 +299,27 @@ func _creer_boeuf() -> void:
 	boeuf.position = Vector2(640, SOL_Y)
 	boeuf.z_index = 4
 	add_child(boeuf)
-	# Pattes
-	for x in [-60.0, -30.0, 30.0, 60.0]:
-		boeuf.add_child(_poly(_rect(x - 7, 10, 14, 45), Color("5a3a22")))
-	# Corps, tête et cornes
-	boeuf.add_child(_poly(_rect(-80, -40, 160, 60), Color("8a5a35")))
-	boeuf.add_child(_poly(_rect(70, -50, 50, 45), Color("9b6a40")))
-	boeuf.add_child(_poly(PackedVector2Array([Vector2(105, -50), Vector2(125, -80), Vector2(115, -48)]), Color("f1e6c8")))
-	boeuf.add_child(_poly(_rect(-78, -62, 50, 24), Color("6e4526")))   # bosse du zébu
-	# Personnage assis sur le bœuf
-	boeuf.add_child(_poly(_rect(-15, -95, 30, 50), Color("2f8fd0")))
-	var tete := _poly(_cercle(16, 16), Color("e0b080"))
-	tete.position = Vector2(0, -112)
-	boeuf.add_child(tete)
+	# Ombre douce au sol, sous le zébu.
+	var degrade := Gradient.new()
+	degrade.set_color(0, Color(0.02, 0.0, 0.02, 0.8))
+	degrade.set_color(1, Color(0.05, 0.0, 0.05, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = degrade
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	var ombre := Sprite2D.new()
+	ombre.texture = texture
+	ombre.scale = Vector2(300, 56) / 64.0   # largeur et hauteur de l'ombre
+	ombre.position = Vector2(-5, -6)
+	ombre.z_index = -1
+	boeuf.add_child(ombre)
+	# Rakoto sur le zébu, vu de dos.
+	var frames := Sprites.nouvelles_frames()
+	Sprites.ajouter(frames, "attente", "perso_zebu", 9.0)
+	var sprite := Sprites.creer(frames, ECHELLE_ZEBU, 1280.0, Vector2(935, 978))
+	sprite.play("attente")
+	boeuf.add_child(sprite)
 
 
 func _poly(points: PackedVector2Array, couleur: Color) -> Polygon2D:
