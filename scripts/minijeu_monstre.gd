@@ -55,6 +55,7 @@ func _ready() -> void:
 	_creer_boeuf()
 	_creer_interface()
 	_maj_hud()
+	call_deferred("restaurer_sauvegarde_si_necessaire")
 
 
 func _process(delta: float) -> void:
@@ -387,3 +388,57 @@ func _couleur_message(couleur: Color) -> void:
 
 func _maj_hud() -> void:
 	hud.text = "Vies : %s     Coups : %d / %d" % ["♥".repeat(vies), coups, COUPS_VICTOIRE]
+
+
+func capturer_etat() -> Dictionary:
+	var positions_mains: Array = []
+	var frames_mains: Array = []
+	for main in mains:
+		positions_mains.append(main.position)
+		frames_mains.append(main.frame)
+	return {
+		"vies": vies,
+		"coups": coups,
+		"etat": int(etat),
+		"t_etat": t_etat,
+		"duree_retrait": duree_retrait,
+		"attente": attente,
+		"cote": cote,
+		"depart": depart,
+		"cible": cible,
+		"positions_mains": positions_mains,
+		"frames_mains": frames_mains,
+		"position_boeuf": boeuf.position,
+		"position_tete": head.position,
+		"frame_tete": head.frame,
+		"animation_tete": head.animation,
+		"termine_partie": termine_partie,
+		"message": message.text
+	}
+
+func restaurer_etat(s: Dictionary) -> void:
+	vies = int(s.get("vies", VIES_DEPART))
+	coups = int(s.get("coups", 0))
+	etat = int(s.get("etat", Etat.REPOS))
+	t_etat = float(s.get("t_etat", 0.0))
+	duree_retrait = float(s.get("duree_retrait", 0.45))
+	attente = float(s.get("attente", 1.5))
+	cote = int(s.get("cote", 0))
+	depart = s.get("depart", Vector2.ZERO)
+	cible = s.get("cible", Vector2.ZERO)
+	boeuf.position = s.get("position_boeuf", boeuf.position)
+	head.position = s.get("position_tete", head.position)
+	var animation_tete := str(s.get("animation_tete", "repos"))
+	if head.sprite_frames.has_animation(animation_tete):
+		head.play(animation_tete)
+	head.frame = int(s.get("frame_tete", 0))
+	for i in range(min(mains.size(), s.get("positions_mains", []).size())):
+		mains[i].position = s.positions_mains[i]
+		mains[i].frame = int(s.get("frames_mains", [])[i]) if i < s.get("frames_mains", []).size() else mains[i].frame
+	termine_partie = bool(s.get("termine_partie", false))
+	message.text = str(s.get("message", ""))
+	marque.position = Vector2(cible.x, SOL_Y)
+	marque.visible = etat == Etat.ETIRE
+	$SonElan.stop()
+	_maj_hud()
+	_maj_visuels()
