@@ -300,7 +300,6 @@ func _build_dialogue_ui() -> void:
 
 	var style := StyleBoxTexture.new()
 	style.texture = load("res://assets/boite_dialogue.png")
-	style.region_rect = Rect2(Vector2.ZERO, style.texture.get_size() * Vector2(1.0, 0.8))
 	style.content_margin_left = 48
 	style.content_margin_right = 48
 	style.content_margin_top = 24
@@ -405,17 +404,8 @@ func _focus_camera_on(speaker: Node2D) -> void:
 	tween.tween_property(camera, "zoom", CAMERA_DIALOGUE_ZOOM, ZOOM_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _update_speech_tail(human_speaking: bool) -> void:
-	var tail_x := 330.0 if human_speaking else 360.0
-	var points := PackedVector2Array([
-		Vector2(tail_x, 0),
-		Vector2(tail_x + 42, 0),
-		Vector2(tail_x + 19, 48)
-	])
-	speech_tail.position = Vector2(250, 182)
-	speech_tail.polygon = points
-	speech_tail_outline.position = speech_tail.position
-	speech_tail_outline.points = PackedVector2Array([points[0], points[1], points[2], points[0]])
-
+	pass
+	
 func _end_dialogue_and_start_chase() -> void:
 	dialogue_panel.visible = false
 	speech_tail.visible = false
