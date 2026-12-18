@@ -14,10 +14,10 @@ extends Interactif
 @export var echelle := 0.42
 @export var pivot := Vector2(400, 300)
 @export_file("*.tscn") var destination := ""
-@export var point_retour := "Depart"
+@export var point_retour := "Fiaingana"
 @export var minijeu_nom := ""
 @export var drapeau_requis := ""
-@export var message_bloque := "Ce passage est fermé pour le moment."
+@export var message_bloque := "Tapaka aloha ito lalana ito, mandehana aloha"
 @export var hauteur_bouton := 155.0
 
 var bouton: BoutonAction

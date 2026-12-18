@@ -85,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if _main_touchee(main, get_global_mouse_position()):
 				_frapper()
 			else:
-				message.text = "Clique DANS le cercle jaune !"
+				message.text = "Tsindrio ny boribory mavomavo!"
 				_couleur_message(Color("ffd166"))
 
 
@@ -96,7 +96,7 @@ func _commencer_attaque() -> void:
 	etat = Etat.VISE
 	t_etat = 0.0
 	head.play("colere")
-	message.text = "ATTENTION ! LA MAIN VISE…"
+	message.text = "Mila mailo, sao vaokapoka"
 	_couleur_message(Color("ff7777"))
 
 
@@ -114,7 +114,7 @@ func _etat_vise(delta: float) -> void:
 		etat = Etat.ETIRE
 		$SonElan.play()
 		t_etat = 0.0
-		message.text = "CLIQUE dans le cercle jaune !"
+		message.text = "Tsindrio ny boribory MAVO, avereno intelo amin'izay izy LAVO!"
 		_couleur_message(Color("ffd166"))
 
 
@@ -156,7 +156,7 @@ func _frapper() -> void:
 	$SonElan.stop()
 	$SonCoup.play()
 	coups += 1
-	message.text = "COUP ! %d / %d" % [coups, COUPS_VICTOIRE]
+	message.text = "KAPOKA ! %d / %d" % [coups, COUPS_VICTOIRE]
 	_couleur_message(Color("83e6a2"))
 	_clignoter(head, Color(1, 0.35, 0.35))
 	_maj_hud()
@@ -169,7 +169,7 @@ func _frapper() -> void:
 func _perdre_vie() -> void:
 	vies -= 1
 	$SonAttrape.play()
-	message.text = "AÏE ! LE BŒUF EST ATTRAPÉ !"
+	message.text = "KAYYY !!! Mararyyy !"
 	_couleur_message(Color("ff5555"))
 	_clignoter(boeuf, Color(1, 0.3, 0.3))
 	_maj_hud()
@@ -180,7 +180,7 @@ func _perdre_vie() -> void:
 func _gagner() -> void:
 	termine_partie = true
 	marque.visible = false
-	message.text = "LE MONSTRE EST VAINCU !"
+	message.text = "Resy MENABILA !!!"
 	_couleur_message(Color("83e6a2"))
 	$SonVictoire.play()
 	# On laisse le bœuf meugler avant de revenir sur la carte.
@@ -192,7 +192,7 @@ func _echouer() -> void:
 	termine_partie = true
 	marque.visible = false
 	$SonDefaite.play()
-	message.text = "Le monstre a pris le bœuf… on recommence !"
+	message.text = "Voasambitra ny omby lasan'i Menabila, mila memrina fa aza mitanila"
 	_couleur_message(Color("ff5555"))
 	await get_tree().create_timer(1.8).timeout
 	get_tree().reload_current_scene()
@@ -353,7 +353,7 @@ func _creer_interface() -> void:
 	hud.add_theme_color_override("font_color", Color.WHITE)
 	couche.add_child(hud)
 	instruction = Label.new()
-	instruction.text = "CLIC dans le cercle jaune : frapper la main (3 coups pour gagner)"
+	instruction.text = "Tsindrio ny boribory MAVO, ataovy intelo amin'izay izy LAVO!"
 	instruction.position = Vector2(0, 675)
 	instruction.size = Vector2(1280, 40)
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

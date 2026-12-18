@@ -57,7 +57,7 @@ func lancer_minijeu() -> void:
 	if minijeu_scene == "" or Dialogue.actif or Transition.occupe:
 		return
 	if GameState.minijeu_reussi(minijeu_nom):
-		Dialogue.dire("", "Ce défi est déjà réussi.")
+		Dialogue.dire("", "Efa vita sedra!")
 		return
 	GameState.minijeu_en_cours = minijeu_nom
 	GameState.lieu_retour = scene_file_path
@@ -115,7 +115,7 @@ func _maj_hud() -> void:
 	var objets := ", ".join(PackedStringArray(GameState.inventaire))
 	var texte := titre
 	if objets != "":
-		texte += "   |   Objets : " + objets
+		texte += "   |   Fitaovana : " + objets
 	_label_hud.text = texte
 
 
