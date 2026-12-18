@@ -1,4 +1,12 @@
 {
+"cameo_prof": {
+	"nom": "Le professeur",
+	"lignes": [
+	  "Tiens… je te reconnais, toi.",
+	  "Tu as traversé toutes les épreuves pour arriver jusqu'ici.",
+	  "Va, Ambondrombe t'attend."
+	]
+  },
 "carte_nuit": {
 	"nom": "Era",
 	"lignes": [
